@@ -1,4 +1,4 @@
-# VI. Conclusiones
+﻿# VI. Conclusiones
 
 1. **Viabilidad de la CNN 2D sobre espectrogramas de Mel:** El modelo supervisado `BirdCNN2D` implementado en PyTorch (248,911 parámetros) demostró una capacidad sólida de reconocimiento acústico sobre 39 especies de aves de Bolivia, alcanzando en el conjunto de prueba independiente (145 grabaciones) un **65.52% de accuracy**, **81.38% de Top-3 accuracy**, **87.59% de Top-5 accuracy** y **0.6332 de F1-score macro**, superando en más de **25 veces** la línea base aleatoria ($2.56\%$).
 2. **Importancia de la depuración automatizada y portabilidad:** El script `src/data/clean_csv.py` transformó de manera reproducible el manifiesto inicial de 1,000 registros en `dataset_limpio.csv` con **972 registros válidos**, excluyendo las 27 filas de `"Mystery mystery"` y 1 archivo faltante (`XC1630.mp3`), validando cada audio en disco con `soundfile` y eliminando por completo rutas absolutas dependientes de máquina mediante `pathlib`. Asimismo, el procesamiento en lote con manejo de excepciones aisló 4 archivos `.mp3` corruptos sin detener la extracción de **2,813 ventanas** de espectrogramas.

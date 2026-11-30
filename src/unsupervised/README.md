@@ -1,13 +1,15 @@
-# Módulo Reservado: Aprendizaje No Supervisado (Siguiente Entrega)
+# Módulo de Aprendizaje No Supervisado (Segunda Entrega)
 
-> **Estado:** Reservado — **No implementado en la Primera Entrega**.
+> **Estado:** Implementado — **Segunda Entrega**.
 
-De acuerdo con los lineamientos de la **Práctica del Segundo Parcial** (Sección 3: *Planteamiento de Investigación*), la solución completa contempla dos modelos:
-1. **Modelo de Aprendizaje Profundo Supervisado** (implementado en esta **Primera Entrega**): CNN 2D en PyTorch entrenada sobre espectrogramas de Mel para clasificar 39 especies de aves de Bolivia.
-2. **Modelo de Aprendizaje No Supervisado** (correspondiente a la **Siguiente Entrega**): análisis exploratorio y agrupamiento (*clustering*) de vocalizaciones sin utilizar etiquetas durante el ajuste.
+Este paquete complementa al clasificador supervisado `BirdCNN2D` (Primera Entrega) mediante un flujo completo de **Aprendizaje No Supervisado** sobre las vocalizaciones depuradas de aves de Bolivia.
 
-## Alcance planificado para la Segunda Entrega
-- Extracción de vectores de características / *embeddings* acústicos a partir de los audios depurados en `data/processed/dataset_limpio.csv`.
-- Reducción de dimensionalidad para inspección de estructura acústica por especie, calidad o tipo de vocalización (*song*, *call*, *duet*).
-- Entrenamiento y evaluación de algoritmos no supervisados (por ejemplo, K-Means, agrupamiento jerárquico o basado en densidad) con métricas internas (Silhouette, Davies-Bouldin).
-- Integración de los resultados y visualizaciones en la pestaña reservada del frontend React y el endpoint correspondiente del backend FastAPI.
+## Módulos
+- `features.py`: Extrae **74 descriptores bioacústicos sin etiquetas** (32 sub-bandas Mel, 10 rasgos espectrales globales, 26 MFCC/ΔMFCC y 6 métricas de ritmo y energía) a partir de los espectrogramas `(64, 173)` en `data/spectrograms/`.
+- `train_clustering.py`: Estandariza los rasgos (`StandardScaler`), aplica reducción dimensional (`PCA` reteniendo $\ge 85\%$ de varianza y `t-SNE` 2D), realiza un barrido de $K \in \{2,\dots,39\}$ (Método del Codo y *Silhouette Score*) y compara **K-Means**, **Agrupamiento Jerárquico (Ward)** y **HDBSCAN**.
+
+## Ejecución
+```powershell
+.\.venv\Scripts\python.exe -u -m src.unsupervised.features
+.\.venv\Scripts\python.exe -u -m src.unsupervised.train_clustering
+```

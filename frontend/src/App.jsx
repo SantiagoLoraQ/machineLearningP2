@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { getDatasetSummary, getHealth, getMetricsOverview } from './api/client';
+import {
+  getDatasetSummary,
+  getHealth,
+  getMetricsOverview,
+  getUnsupervisedOverview,
+} from './api/client';
 import AudioDetector from './components/AudioDetector';
 import DatasetExplorer from './components/DatasetExplorer';
 import Header from './components/Header';
 import ModelMetrics from './components/ModelMetrics';
-import UnsupervisedPlaceholder from './components/UnsupervisedPlaceholder';
+import UnsupervisedExplorer from './components/UnsupervisedExplorer';
 
 function getInitialTheme() {
   try {
@@ -30,6 +35,10 @@ export default function App() {
   const [metricsData, setMetricsData] = useState(null);
   const [metricsLoading, setMetricsLoading] = useState(true);
   const [metricsError, setMetricsError] = useState('');
+
+  const [unsupervisedData, setUnsupervisedData] = useState(null);
+  const [unsupervisedLoading, setUnsupervisedLoading] = useState(true);
+  const [unsupervisedError, setUnsupervisedError] = useState('');
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -63,6 +72,14 @@ export default function App() {
       })
       .catch((err) => setMetricsError(err.message))
       .finally(() => setMetricsLoading(false));
+
+    getUnsupervisedOverview()
+      .then((data) => {
+        setUnsupervisedData(data);
+        setUnsupervisedError('');
+      })
+      .catch((err) => setUnsupervisedError(err.message))
+      .finally(() => setUnsupervisedLoading(false));
   }, []);
 
   function toggleTheme() {
@@ -101,11 +118,18 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'unsupervised' && <UnsupervisedPlaceholder />}
+        {activeTab === 'unsupervised' && (
+          <UnsupervisedExplorer
+            data={unsupervisedData}
+            loading={unsupervisedLoading}
+            error={unsupervisedError}
+            theme={theme}
+          />
+        )}
       </main>
 
       <footer className="app-footer">
-        Práctica del Segundo Parcial · Reconocimiento de Vocalizaciones de Aves de Bolivia · Primera Entrega (CNN 2D PyTorch + FastAPI + React)
+        Práctica del Segundo Parcial · Reconocimiento de Vocalizaciones de Aves de Bolivia · Modelo Supervisado (CNN 2D) + Modelo No Supervisado (PCA / Clustering)
       </footer>
     </div>
   );

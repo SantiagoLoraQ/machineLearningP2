@@ -46,6 +46,36 @@ export default function ModelMetrics({ metricsData, loading, error, theme = 'lig
     return rows;
   }, [metricsData, sortField, sortAsc]);
 
+  const confidenceCalibrationData = useMemo(() => {
+    const preds = metricsData?.quality_error_analysis?.test_predictions || [];
+    const bins = [
+      { range: '< 40%', min: 0, max: 0.4, aciertos: 0, errores: 0 },
+      { range: '40–60%', min: 0.4, max: 0.6, aciertos: 0, errores: 0 },
+      { range: '60–80%', min: 0.6, max: 0.8, aciertos: 0, errores: 0 },
+      { range: '80–100%', min: 0.8, max: 1.01, aciertos: 0, errores: 0 },
+    ];
+    for (const p of preds) {
+      const conf = Number(p.confidence || 0);
+      const bin = bins.find((b) => conf >= b.min && conf < b.max) || bins[bins.length - 1];
+      if (p.correct) bin.aciertos += 1;
+      else bin.errores += 1;
+    }
+    return bins;
+  }, [metricsData]);
+
+  const multiWindowTopkData = useMemo(() => {
+    const t = metricsData?.test_metrics;
+    if (!t) return [];
+    const nCls = t.num_classes || 39;
+    return [
+      { metric: 'Azar Uniforme', pct: Number(((100 / nCls)).toFixed(2)) },
+      { metric: 'Por Ventana (4s)', pct: Number(((t.window_level_accuracy || 0) * 100).toFixed(2)) },
+      { metric: 'Top-1 Grabación', pct: Number(((t.accuracy || 0) * 100).toFixed(2)) },
+      { metric: 'Top-3 Grabación', pct: Number(((t.top3_accuracy || 0) * 100).toFixed(2)) },
+      { metric: 'Top-5 Grabación', pct: Number(((t.top5_accuracy || 0) * 100).toFixed(2)) },
+    ];
+  }, [metricsData]);
+
   if (loading) {
     return <div className="empty-state">Cargando métricas del modelo CNN 2D...</div>;
   }
@@ -306,6 +336,81 @@ export default function ModelMetrics({ metricsData, loading, error, theme = 'lig
                   <Bar
                     dataKey="acc_pct"
                     name="Accuracy (%)"
+                    fill={amberColor}
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid-2">
+        <div className="window-card">
+          <div className="window-bar">
+            <div>
+              <h3 className="window-title">Ganancia Multi-Ventana y Cobertura Top-k</h3>
+              <p className="window-subtitle">
+                Comparativa frente a línea base aleatoria ({tm.num_classes} clases) y evaluación por ventana
+              </p>
+            </div>
+          </div>
+          <div className="window-body">
+            <div style={{ width: '100%', height: 245 }}>
+              <ResponsiveContainer>
+                <BarChart
+                  data={multiWindowTopkData}
+                  margin={{ top: 10, right: 16, left: 0, bottom: 12 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                  <XAxis dataKey="metric" stroke={axisStroke} fontSize={11} />
+                  <YAxis domain={[0, 100]} unit="%" stroke={axisStroke} fontSize={12} />
+                  <Tooltip formatter={(v) => `${v}%`} contentStyle={tooltipStyle} />
+                  <Bar
+                    dataKey="pct"
+                    name="Exactitud (%)"
+                    fill={greenMain}
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+
+        <div className="window-card">
+          <div className="window-bar">
+            <div>
+              <h3 className="window-title">Calibración de Confianza Softmax (Prueba)</h3>
+              <p className="window-subtitle">
+                Distribución de aciertos frente a errores según intervalo de probabilidad Top-1
+              </p>
+            </div>
+          </div>
+          <div className="window-body">
+            <div style={{ width: '100%', height: 245 }}>
+              <ResponsiveContainer>
+                <BarChart
+                  data={confidenceCalibrationData}
+                  margin={{ top: 10, right: 16, left: 0, bottom: 12 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                  <XAxis dataKey="range" stroke={axisStroke} fontSize={12} />
+                  <YAxis stroke={axisStroke} fontSize={12} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Legend />
+                  <Bar
+                    dataKey="aciertos"
+                    stackId="cal"
+                    name="Aciertos"
+                    fill={greenMain}
+                    radius={[0, 0, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="errores"
+                    stackId="cal"
+                    name="Errores"
                     fill={amberColor}
                     radius={[4, 4, 0, 0]}
                   />

@@ -24,16 +24,18 @@ from src.config import (
     SPLITS_CSV_PATH,
     TEST_METRICS_PATH,
     TRAINING_HISTORY_PATH,
+    UNSUPERVISED_OVERVIEW_PATH,
+    UNSUPERVISED_POINTS_PATH,
 )
 from src.unsupervised import UNSUPERVISED_STATUS
 
 app = FastAPI(
-    title="API Bioacústica - Aves de Bolivia (CNN 2D)",
+    title="API Bioacústica - Aves de Bolivia (Supervisado + No Supervisado)",
     description=(
-        "Backend local de inferencia y análisis para la Primera Entrega de "
-        "Reconocimiento de Voz (vocalizaciones de 39 especies de aves de Bolivia)."
+        "Backend local de inferencia y análisis para Reconocimiento de Voz en "
+        "vocalizaciones de 39 especies de aves de Bolivia (CNN 2D + Clustering)."
     ),
-    version="1.0.0",
+    version="2.0.0",
 )
 
 app.add_middleware(
@@ -81,12 +83,13 @@ def _resolve_safe_audio_path(rel_path: str) -> Path:
 
 @app.get("/api/health")
 def health_check() -> dict[str, Any]:
-    """Verifica el estado del servicio y la disponibilidad del modelo entrenado."""
-    if not engine.is_ready:
+    """Verifica el estado del servicio y la disponibilidad de los modelos."""
+    if not engine.is_ready or not engine.is_unsupervised_ready:
         engine.load()
     return {
         "status": "ok",
         "model_loaded": engine.is_ready,
+        "unsupervised_loaded": engine.is_unsupervised_ready,
         "num_classes": len(engine.classes),
         "device": str(engine.device),
         "best_epoch": engine.best_epoch,
@@ -282,5 +285,24 @@ def get_metrics_overview() -> dict[str, Any]:
 
 @app.get("/api/unsupervised/status")
 def get_unsupervised_status() -> dict[str, Any]:
-    """Devuelve el estado reservado del módulo No Supervisado (Siguiente Entrega)."""
+    """Devuelve el estado del módulo de Aprendizaje No Supervisado (Segunda Entrega)."""
     return UNSUPERVISED_STATUS
+
+
+@app.get("/api/unsupervised/overview")
+def get_unsupervised_overview() -> dict[str, Any]:
+    """Retorna métricas, barrido de K, perfiles por clúster y puntos 2D PCA/t-SNE."""
+    overview = _read_json(UNSUPERVISED_OVERVIEW_PATH)
+    points = _read_json(UNSUPERVISED_POINTS_PATH)
+    if overview is None or points is None:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Resultados no supervisados no disponibles. "
+                "Ejecuta: python -u -m src.unsupervised.train_clustering"
+            ),
+        )
+    return {
+        "overview": overview,
+        "points": points,
+    }

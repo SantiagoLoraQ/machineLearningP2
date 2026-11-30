@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-23T03:03:06.852334+00:00",
+  "generated_at": "2026-11-30T02:39:11.726512+00:00",
   "total_clean_records": 972,
   "num_species": 39,
   "quality_distribution": {
@@ -427,7 +427,7 @@
     }
   ],
   "cleaning_audit": {
-    "generated_at": "2026-11-23T03:03:06.774939+00:00",
+    "generated_at": "2026-11-30T02:39:11.663578+00:00",
     "source_csv": "CSV/manifest_verificado.csv",
     "output_csv": "data/processed/dataset_limpio.csv",
     "raw_total_rows": 1000,

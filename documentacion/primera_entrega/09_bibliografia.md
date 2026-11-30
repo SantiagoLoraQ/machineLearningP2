@@ -1,4 +1,4 @@
-# VII. Bibliografía
+﻿# VII. Bibliografía
 
 1. Rodríguez Bilbao, P. (2025). *Aprendizaje Supervisado: Deep Learning* [Presentación de asignatura Machine Learning]. Carrera de Ingeniería / Ciencia de Datos.
 2. Rodríguez Bilbao, P. (2025). *Práctica del Segundo Parcial — Planteamiento de Investigación y Lineamientos de Evaluación* [Documento de práctica académica].

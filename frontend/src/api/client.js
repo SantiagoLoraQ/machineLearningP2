@@ -70,3 +70,7 @@ export function getMetricsOverview() {
 export function getUnsupervisedStatus() {
   return requestJson('/api/unsupervised/status');
 }
+
+export function getUnsupervisedOverview() {
+  return requestJson('/api/unsupervised/overview');
+}

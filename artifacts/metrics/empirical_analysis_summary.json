@@ -1,0 +1,187 @@
+{
+  "figures_dir": "documentacion/figuras_overleaf",
+  "eda": {
+    "raw_rows": 1000,
+    "clean_rows": 972,
+    "extracted_recordings": 968,
+    "total_windows": 2813,
+    "min_dur": 2.48,
+    "median_dur": 35.91,
+    "max_dur": 710.46,
+    "orig_44100": 667,
+    "orig_48000": 276
+  },
+  "signal_example": {
+    "example_recording_id": "1642",
+    "example_species": "Asthenes dorbignyi",
+    "windows_chosen": 3
+  },
+  "supervised_post": {
+    "topk_curve": {
+      "1": 65.52,
+      "2": 77.24,
+      "3": 81.38,
+      "4": 84.83,
+      "5": 87.59,
+      "6": 88.97,
+      "7": 91.72,
+      "8": 92.41,
+      "9": 92.41,
+      "10": 92.41
+    },
+    "correct_mean_conf_pct": 67.18,
+    "wrong_mean_conf_pct": 38.13
+  },
+  "unsupervised_sensitivity": {
+    "hdbscan_grid": [
+      {
+        "subspace": "PCA 16D",
+        "min_cluster_size": 6,
+        "clusters": 2,
+        "noise_pct": 35.1
+      },
+      {
+        "subspace": "PCA 16D",
+        "min_cluster_size": 10,
+        "clusters": 2,
+        "noise_pct": 64.0
+      },
+      {
+        "subspace": "PCA 16D",
+        "min_cluster_size": 12,
+        "clusters": 2,
+        "noise_pct": 94.6
+      },
+      {
+        "subspace": "PCA 16D",
+        "min_cluster_size": 15,
+        "clusters": 0,
+        "noise_pct": 100.0
+      },
+      {
+        "subspace": "PCA 16D",
+        "min_cluster_size": 20,
+        "clusters": 0,
+        "noise_pct": 100.0
+      },
+      {
+        "subspace": "PCA 6D",
+        "min_cluster_size": 6,
+        "clusters": 4,
+        "noise_pct": 21.3
+      },
+      {
+        "subspace": "PCA 6D",
+        "min_cluster_size": 10,
+        "clusters": 3,
+        "noise_pct": 47.5
+      },
+      {
+        "subspace": "PCA 6D",
+        "min_cluster_size": 12,
+        "clusters": 2,
+        "noise_pct": 77.0
+      },
+      {
+        "subspace": "PCA 6D",
+        "min_cluster_size": 15,
+        "clusters": 2,
+        "noise_pct": 89.8
+      },
+      {
+        "subspace": "PCA 6D",
+        "min_cluster_size": 20,
+        "clusters": 0,
+        "noise_pct": 100.0
+      },
+      {
+        "subspace": "PCA 4D",
+        "min_cluster_size": 6,
+        "clusters": 4,
+        "noise_pct": 9.4
+      },
+      {
+        "subspace": "PCA 4D",
+        "min_cluster_size": 10,
+        "clusters": 2,
+        "noise_pct": 21.7
+      },
+      {
+        "subspace": "PCA 4D",
+        "min_cluster_size": 12,
+        "clusters": 2,
+        "noise_pct": 54.4
+      },
+      {
+        "subspace": "PCA 4D",
+        "min_cluster_size": 15,
+        "clusters": 2,
+        "noise_pct": 94.4
+      },
+      {
+        "subspace": "PCA 4D",
+        "min_cluster_size": 20,
+        "clusters": 2,
+        "noise_pct": 90.9
+      },
+      {
+        "subspace": "t-SNE 2D",
+        "min_cluster_size": 6,
+        "clusters": 51,
+        "noise_pct": 21.4
+      },
+      {
+        "subspace": "t-SNE 2D",
+        "min_cluster_size": 10,
+        "clusters": 34,
+        "noise_pct": 25.9
+      },
+      {
+        "subspace": "t-SNE 2D",
+        "min_cluster_size": 12,
+        "clusters": 22,
+        "noise_pct": 25.5
+      },
+      {
+        "subspace": "t-SNE 2D",
+        "min_cluster_size": 15,
+        "clusters": 9,
+        "noise_pct": 30.7
+      },
+      {
+        "subspace": "t-SNE 2D",
+        "min_cluster_size": 20,
+        "clusters": 7,
+        "noise_pct": 30.8
+      }
+    ]
+  },
+  "cross_audit": {
+    "cross_paradigm_test_by_cluster": [
+      {
+        "cluster_id": 0,
+        "n_test": 25,
+        "cnn_acc_pct": 68.0,
+        "cnn_conf_pct": 54.92
+      },
+      {
+        "cluster_id": 1,
+        "n_test": 54,
+        "cnn_acc_pct": 68.52,
+        "cnn_conf_pct": 60.33
+      },
+      {
+        "cluster_id": 2,
+        "n_test": 42,
+        "cnn_acc_pct": 59.52,
+        "cnn_conf_pct": 48.64
+      },
+      {
+        "cluster_id": 3,
+        "n_test": 24,
+        "cnn_acc_pct": 66.67,
+        "cnn_conf_pct": 67.29
+      }
+    ]
+  }
+}

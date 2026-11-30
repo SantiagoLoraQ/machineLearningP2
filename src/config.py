@@ -33,6 +33,13 @@ BEST_MODEL_PATH: Path = MODELS_DIR / "best_bird_cnn.pt"
 CLASS_MAPPING_PATH: Path = MODELS_DIR / "class_mapping.json"
 MODEL_CONFIG_PATH: Path = MODELS_DIR / "model_config.json"
 
+# Artefactos del modelo no supervisado (Segunda Entrega)
+UNSUPERVISED_FEATURES_PATH: Path = PROCESSED_DIR / "unsupervised_features.csv"
+UNSUPERVISED_MODEL_PATH: Path = MODELS_DIR / "unsupervised_clustering.joblib"
+UNSUPERVISED_OVERVIEW_PATH: Path = METRICS_DIR / "unsupervised_overview.json"
+UNSUPERVISED_POINTS_PATH: Path = METRICS_DIR / "unsupervised_points.json"
+NOTEBOOKS_DIR: Path = PROJECT_ROOT / "notebooks"
+
 DATASET_STATS_PATH: Path = METRICS_DIR / "dataset_stats.json"
 TRAINING_HISTORY_PATH: Path = METRICS_DIR / "training_history.json"
 TEST_METRICS_PATH: Path = METRICS_DIR / "test_metrics.json"

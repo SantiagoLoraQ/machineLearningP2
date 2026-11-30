@@ -4,7 +4,7 @@ import {
   BarChart3,
   Bird,
   Database,
-  Lock,
+  GitBranch,
   Moon,
   Sun,
 } from 'lucide-react';
@@ -12,13 +12,8 @@ import {
 const TABS = [
   { id: 'detector', label: 'Identificar Ave', icon: AudioLines },
   { id: 'dataset', label: 'Dataset', icon: Database },
-  { id: 'metrics', label: 'Métricas del Modelo', icon: BarChart3 },
-  {
-    id: 'unsupervised',
-    label: 'No Supervisado',
-    badge: 'Próximamente',
-    icon: Lock,
-  },
+  { id: 'metrics', label: 'Modelo Supervisado (CNN)', icon: BarChart3 },
+  { id: 'unsupervised', label: 'Modelo No Supervisado', icon: GitBranch },
 ];
 
 export default function Header({

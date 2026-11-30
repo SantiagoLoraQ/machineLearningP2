@@ -1,0 +1,960 @@
+\documentclass[12pt, letterpaper]{article}
+
+% ==============================================================================
+% PAQUETES FUNDAMENTALES Y FORMATO APA 7MA EDICIÓN (UMSS - FCyT)
+% ==============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish, es-tabla]{babel}
+\usepackage[letterpaper, margin=2.54cm, headheight=15pt]{geometry}
+\usepackage{mathptmx} % Tipografía Times estilo APA 7
+
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+
+\usepackage{setspace}
+\doublespacing
+
+% Encabezados y pies de página APA (Running head + número de página)
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\MakeUppercase{Aves de Bolivia: CNN 2D Supervisada y Clustering No Supervisado}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% Matemáticas, tablas, gráficos y marcos automáticos
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+% Macro inteligente: muestra la imagen si existe en Overleaf; si no existe,
+% dibuja un recuadro informativo sin generar error de compilación.
+\newcommand{\imagenopcional}[3]{%
+    \IfFileExists{#1}{%
+        \includegraphics[width=#2]{#1}%
+    }{%
+        \fbox{\parbox[c][4.0cm][c]{0.88\textwidth}{\centering
+            \textbf{Espacio reservado para imagen / figura}\\[4pt]
+            \texttt{\detokenize{#1}}\\[6pt]
+            \small\textit{#3}
+        }}%
+    }%
+}
+
+\newcommand{\logoopcional}[3]{%
+    \IfFileExists{#1}{%
+        \includegraphics[width=#2]{#1}%
+    }{%
+        \fbox{\parbox[c][2.1cm][c]{0.92\linewidth}{\centering
+            \scriptsize\textbf{#3}\\[2pt]\texttt{\detokenize{#1}}
+        }}%
+    }%
+}
+
+% Configuración de pies de figura y tabla estilo APA 7
+\captionsetup[table]{
+    labelfont=bf,
+    textfont=it,
+    labelsep=newline,
+    justification=raggedright,
+    singlelinecheck=false,
+    skip=6pt
+}
+\captionsetup[figure]{
+    labelfont=bf,
+    textfont=it,
+    labelsep=newline,
+    justification=raggedright,
+    singlelinecheck=false,
+    skip=6pt
+}
+
+% Estilo para bloques de código y comandos de consola
+\definecolor{codebg}{RGB}{246, 248, 250}
+\definecolor{codeborder}{RGB}{208, 215, 222}
+
+\lstset{
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeborder},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    captionpos=b,
+    xleftmargin=12pt,
+    xrightmargin=12pt,
+    aboveskip=10pt,
+    belowskip=10pt
+}
+
+% Sangría francesa para referencias bibliográficas APA
+\newenvironment{apa_refs}{
+    \begin{list}{}{%
+        \setlength{\leftmargin}{1.27cm}
+        \setlength{\itemindent}{-1.27cm}
+        \setlength{\itemsep}{6pt}
+        \setlength{\parsep}{0pt}
+    }
+}{\end{list}}
+
+\setlength{\parindent}{1.27cm}
+
+% ==============================================================================
+% INICIO DEL DOCUMENTO
+% ==============================================================================
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% CARÁTULA INSTITUCIONAL (FORMATO UMSS - FCyT)
+% ------------------------------------------------------------------------------
+\begin{titlepage}
+    \thispagestyle{empty}
+    \singlespacing
+    \noindent
+    \begin{minipage}[c]{0.18\textwidth}
+        \centering
+        \logoopcional{logo_fcyt.png}{\linewidth}{LOGO FCyT}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[c]{0.62\textwidth}
+        \centering
+        {\large \textbf{UNIVERSIDAD MAYOR DE SAN SIMÓN}}\\[3pt]
+        {\normalsize FACULTAD DE CIENCIAS Y TECNOLOGÍA}\\[3pt]
+        {\normalsize CARRERA DE INGENIERÍA DE SISTEMAS}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[c]{0.18\textwidth}
+        \centering
+        \logoopcional{logo_umss.png}{\linewidth}{LOGO UMSS}
+    \end{minipage}
+
+    \vspace{0.3cm}
+    \noindent\rule{\textwidth}{1pt}
+
+    \vspace{1.5cm}
+    \begin{center}
+        {\LARGE \textbf{Machine Learning}}\\[0.45cm]
+        {\Large \textbf{Práctica del Segundo Parcial --- Segunda Entrega Consolidada:}}\\[0.25cm]
+        {\large Sistema de Reconocimiento y Agrupamiento Acústico de Especies de Aves de Bolivia mediante Redes Neuronales Convolucionales 2D y Aprendizaje No Supervisado}
+    \end{center}
+
+    \vspace{1.2cm}
+    \hspace{2.0cm}
+    \begin{minipage}{0.80\textwidth}
+        \normalsize
+        \textbf{Materia:} Machine Learning\\[6pt]
+        \textbf{Docente:} Ing. Rodriguez Bilbao Erika Patricia\\[6pt]
+        \textbf{Integrantes:}
+        \begin{enumerate}[leftmargin=1.5cm, itemsep=2pt, topsep=4pt]
+            \item Alba Zapata Cristhian
+            \item Chinchilla Condori Jhilmer
+            \item Flores Mamani Daniel Teodoro
+            \item Lora Quilla Santiago Leonardo
+            \item Lizarazu Fernández Josue Joel
+            \item Padilla Alexander J.
+            \item Sejas Mamani Jairo Joshua
+            \item Uzeda Rocha Mauricio
+        \end{enumerate}
+        \vspace{4pt}
+        \textbf{Grupo:} N°7\\[6pt]
+        \textbf{Fecha:} 30 de noviembre de 2026
+    \end{minipage}
+
+    \vfill
+    \begin{center}
+        \footnotesize\textit{\textcopyright\ 2026 Universidad Mayor de San Simón. Cochabamba, Bolivia}
+    \end{center}
+\end{titlepage}
+
+% ==============================================================================
+% RESUMEN EJECUTIVO
+% ==============================================================================
+\newpage
+\section*{Resumen}
+\addcontentsline{toc}{section}{Resumen}
+\noindent El monitoreo bioacústico pasivo permite evaluar la biodiversidad aviar en ecosistemas de alta complejidad estructural; sin embargo, tanto la clasificación taxonómica manual como la organización exploratoria de grandes volúmenes de grabaciones de campo resultan costosas y susceptibles a sesgos. En el presente informe consolidado se documenta integralmente el diseño, análisis empírico, implementación y validación de un sistema dual de aprendizaje automático aplicado a vocalizaciones de aves de Bolivia. En la \textbf{Primera Entrega (Aprendizaje Profundo Supervisado)}, se partió de una auditoría reproducible sobre \texttt{manifest\_verificado.csv} (1{,}000 registros), consolidando \textbf{972 grabaciones válidas} (\texttt{dataset\_limpio.csv}) tras excluir 27 registros indeterminados (\textit{Mystery mystery}) y 1 archivo ausente (\texttt{XC1630.mp3}). La estandarización a 22{,}050 Hz mono y extracción energética generó \textbf{2{,}813 espectrogramas de Mel} ($64 \times 173$ dB) sobre \textbf{968 grabaciones decodificables}, entrenando \texttt{BirdCNN2D} (248{,}911 parámetros en PyTorch) con partición estratificada sin fuga de datos (70/15/15), muestreo ponderado, \textit{SpecAugment}, \textit{Batch Normalization}, \textit{Dropout}, \textit{label smoothing} y detención temprana. Sobre 145 grabaciones independientes de prueba alcanzó \textbf{65.52\%} de exactitud (25.6 veces superior al azar uniforme), \textbf{81.38\% Top-3}, \textbf{87.59\% Top-5} (\textbf{92.41\% Top-10}) y \textbf{0.6332} de F1 macro, exhibiendo calibración consistente entre predicciones correctas (confianza media 67.18\%) e incorrectas (38.13\%). En la \textbf{Segunda Entrega (Aprendizaje No Supervisado)}, se reorganizaron los módulos de limpieza y extracción en secciones estilo Google Colab con dos cuadernos interactivos y se diseñó un extractor sin etiquetas (\textit{zero label leakage}) de \textbf{74 descriptores físicos} ($968 \times 74$). Tras estandarización Z, el Análisis de Componentes Principales (PCA) retuvo \textbf{16 componentes (86.27\% de varianza)}. La experimentación empírica mediante barrido $K \in \{2,\dots,39\}$, rejilla de sensibilidad en HDBSCAN y dendrograma Ward demostró la continuidad topológica del paisaje sonoro en 16 dimensiones y justificó \textbf{K-Means ($K^* = 4$)} (\textbf{Silhouette = 0.1365}, \textbf{Calinski-Harabasz = 139.75}, $\text{NMI}_{\text{especie}} = 0.1454$), revelando cuatro morfotipos bioacústicos bien diferenciados que fueron acoplados en tiempo real dentro de FastAPI y React.
+
+\noindent\textbf{Palabras clave:} \textit{Bioacústica computacional, CNN 2D, espectrogramas de Mel, aprendizaje no supervisado, PCA, t-SNE, K-Means, HDBSCAN, aves de Bolivia.}
+
+% ==============================================================================
+% I. INTRODUCCIÓN
+% ==============================================================================
+\newpage
+\section{Introducción}
+\noindent El reconocimiento automático de señales acústicas constituye una de las ramas más dinámicas dentro del procesamiento digital de señales, el reconocimiento de voz y el aprendizaje profundo moderno. Si bien sus aplicaciones industriales más difundidas se orientan a la transcripción del habla humana y a los asistentes conversacionales, los mismos fundamentos matemáticos de análisis tiempo-frecuencia permiten abordar un subproblema científico de alto impacto ecológico: la identificación acústica automatizada de especies de aves a partir de sus vocalizaciones naturales (Stowell, 2022).
+
+Bolivia se ubica entre los países con mayor diversidad avifaunística del planeta, al concentrar en su territorio una transición biogeográfica singular que abarca los valles secos interandinos, los bosques montanos nublados de los Yungas, la llanura amazónica, el bosque seco chiquitano, el Cerrado y el Gran Chaco. En estos hábitats, la densidad del sotobosque, la topografía accidentada y el comportamiento críptico de numerosas familias de aves limitan severamente los censos visuales tradicionales. Frente a ello, el monitoreo acústico pasivo mediante grabaciones de campo posibilita documentar la presencia de especies de difícil observación directa; no obstante, la inspección auditiva manual de cientos de horas de audio heterogéneo resulta lenta, costosa y fuertemente dependiente de especialistas en ornitología.
+
+El presente proyecto desarrolla un prototipo integral de software en entorno local Windows enfocado en la clasificación y el agrupamiento de vocalizaciones de \textbf{39 especies de aves registradas en Bolivia}.
+
+\subsection{Contexto de la Primera Entrega (Aprendizaje Supervisado)}
+\noindent La Primera Entrega abarcó íntegramente la vertiente de \textbf{Aprendizaje Profundo Supervisado}, estructurando una solución de extremo a extremo que comprende cuatro componentes:
+\begin{enumerate}[leftmargin=1.8cm]
+    \item Un flujo automatizado y reproducible de depuración del manifiesto base (\texttt{manifest\_verificado.csv} hacia \texttt{dataset\_limpio.csv}) con verificación física de los archivos de audio en disco y generación de rutas relativas portables mediante \texttt{pathlib}.
+    \item Un extractor en lote de espectrogramas de Mel en decibelios (dB) con selección energética de ventanas temporales, mitigando diferencias de duración, frecuencia de muestreo y ruido ambiental.
+    \item Una Red Neuronal Convolucional Bidimensional (\texttt{BirdCNN2D}) entrenada en PyTorch, incorporando muestreo ponderado, aumento de datos espectrales (\textit{SpecAugment}), \textit{Batch Normalization}, \textit{Dropout}, regularización L2 y \textit{Early Stopping}.
+    \item Un servicio \textit{backend} local implementado en FastAPI y una aplicación web interactiva desarrollada en React (JavaScript) para explorar el \textit{dataset}, reproducir audios, clasificar en tiempo real e inspeccionar curvas y matriz de confusión.
+\end{enumerate}
+
+\subsection{Contexto de la Segunda Entrega (Aprendizaje No Supervisado)}
+\noindent En la Primera Entrega, la red \texttt{BirdCNN2D} alcanzó una exactitud independiente de 65.52\% (\textit{Top-1}) y 87.59\% (\textit{Top-5}). Sin embargo, el paradigma supervisado responde exclusivamente a una taxonomía cerrada de especies previamente etiquetadas por expertos. En la realidad de campo, cientos de grabaciones ambientales llegan sin identificación taxonómica (como los propios registros \textit{Mystery mystery} excluidos durante la auditoría inicial) o presentan mezclas acústicas donde resulta fundamental responder:
+\begin{itemize}[leftmargin=1.5cm]
+    \item ¿Qué agrupaciones acústicas naturales (\textbf{morfotipos bioacústicos}) emergen espontáneamente cuando se analizan las vocalizaciones únicamente por su física espectral, timbre cepstral y dinámica rítmica?
+    \item ¿Hasta qué punto los clústeres no supervisados coinciden o trascienden las etiquetas de \textit{especie} (39 clases), \textit{tipo de vocalización} o \textit{calidad}?
+    \item ¿Cómo exponer de forma transparente y didáctica tanto la limpieza seccionada estilo Google Colab como el \textit{pipeline} no supervisado completo dentro del ecosistema FastAPI + React ya desplegado?
+\end{itemize}
+
+La Segunda Entrega materializa el módulo \texttt{src/unsupervised/} que había quedado estructuralmente reservado, manteniendo intactos los pesos entrenados de \texttt{BirdCNN2D} y sus métricas previas, reorganizando la limpieza y extracción en bloques seccionados reproducibles y acoplando el \textit{pipeline} no supervisado directamente al \textit{backend} y a la aplicación web.
+
+% ==============================================================================
+% II. OBJETIVOS
+% ==============================================================================
+\section{Objetivos}
+
+\subsection{Objetivo General del Proyecto}
+\noindent Desarrollar e implementar un sistema de aprendizaje automático dual (Supervisado mediante CNN 2D en PyTorch y No Supervisado mediante \textit{clustering} en scikit-learn), acoplado a una API local en FastAPI y a una interfaz web interactiva en React, capaz de reconocer vocalizaciones de 39 especies de aves de Bolivia y de descubrir automáticamente morfotipos bioacústicos latentes de manera robusta frente a variaciones de calidad y ruido ambiental.
+
+\subsection{Objetivos Específicos (Primera Entrega)}
+\begin{enumerate}[leftmargin=1.8cm]
+    \item \textbf{Depuración reproducible y representación tiempo-frecuencia:} Construir un flujo automatizado de limpieza sobre el manifiesto verificado que descarte registros indeterminados o sin respaldo físico en disco, y extraiga en lote espectrogramas de Mel en decibelios (dB).
+    \item \textbf{Mitigación de desbalanceo, ruido y sobreajuste:} Incorporar estrategias de muestreo ponderado por especie y calidad, aumento de datos sobre espectrogramas (\textit{SpecAugment}, desplazamientos temporales y ruido controlado), \textit{Batch Normalization}, \textit{Dropout}, regularización L2 y detención temprana.
+    \item \textbf{Validación rigurosa y análisis de errores:} Evaluar la capacidad de generalización del modelo sobre un conjunto de prueba independiente sin fuga de datos entre ventanas de una misma grabación, midiendo exactitud, \textit{Top-k}, F1-score, calibración de confianza y matriz de confusión.
+    \item \textbf{Integración \textit{full-stack} y escalabilidad modular:} Desplegar un \textit{backend} local en FastAPI y un cliente web en React para explorar el \textit{dataset}, clasificar grabaciones en tiempo real y visualizar métricas.
+\end{enumerate}
+
+\subsection{Objetivos Específicos (Segunda Entrega)}
+\begin{enumerate}[leftmargin=1.8cm]
+    \item \textbf{Reorganización modular estilo Google Colab de la limpieza y extracción espectral:} Estructurar los módulos de limpieza, extracción y modelado no supervisado en secciones numeradas \texttt{\# \%\% [SECCIÓN ...]} acompañadas por cuadernos ejecutables \texttt{.ipynb}, preservando intacto el subconjunto supervisado (968 grabaciones).
+    \item \textbf{Ingeniería de características bioacústicas sin fuga de etiquetas (\textit{Zero Label Leakage}):} Extraer un vector numérico compacto de \textbf{74 descriptores físicos por grabación} garantizando que especie, calidad y tipo de vocalización queden totalmente excluidos del escalado, la reducción dimensional y el \textit{clustering}.
+    \item \textbf{Reducción dimensional y selección empírica de algoritmos y número de clústeres ($K^*$):} Comprimir el espacio mediante PCA conservando al menos el 85\% de varianza, ejecutar una experimentación sistemática evaluando el Método del Codo, Silhouette Score, sensibilidad por densidad en HDBSCAN y dendrograma Ward.
+    \item \textbf{Caracterización bioacústica, auditoría externa \textit{post-hoc} e integración \textit{full-stack}:} Validar los clústeres descubiertos frente a taxonomía, calidad y desempeño de \texttt{BirdCNN2D}, e integrar un Explorador No Supervisado interactivo (mapa 2D t-SNE/PCA) y asignación en vivo dentro de la API de predicción.
+\end{enumerate}
+
+% ==============================================================================
+% III. MARCO TEÓRICO
+% ==============================================================================
+\section{Marco Teórico}
+
+\subsection{Reconocimiento de Voz y Bioacústica Computacional}
+\noindent Dentro del campo del aprendizaje automático, el área de Reconocimiento de Voz aborda la extracción de patrones acústicos en señales temporales de audio con el propósito de identificar unidades fonéticas, locutores o fuentes sonoras estructuradas. Como subproblema aplicado a las ciencias ambientales, el reconocimiento acústico de especies de aves comparte exactamente la misma formulación matemática de procesamiento digital de señales: la transformación de ondas de presión sonora unidimensionales en representaciones espectrales bidimensionales y su posterior clasificación o agrupamiento (Stowell, 2022).
+
+A diferencia del habla humana registrada en entornos acústicamente controlados, las vocalizaciones aviares presentan tres desafíos intrínsecos:
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{Amplio espectro frecuencial:} Abarca desde vocalizaciones graves inferiores a $500\text{ Hz}$ en colúmbidos como \textit{Patagioenas plumbea} hasta armónicos agudos y trinos modulados superiores a $8\text{ kHz}$ en aves paseriformes.
+    \item \textbf{Superposición de ruido ambiental:} Las grabaciones de campo contienen interferencias no estacionarias producidas por viento, lluvia, insectos ortópteros, cursos de agua y vocalizaciones simultáneas de otras especies en segundo plano.
+    \item \textbf{Polimorfismo del repertorio vocal:} Una misma especie emite distintas categorías funcionales de señales acústicas ---cantos territoriales (\textit{song}), llamados cortos de contacto o alarma (\textit{call}), dúos sincronizados (\textit{duet}) y subcantos (\textit{subsong})--- cuyas firmas espectro-temporales difieren considerablemente entre sí.
+\end{itemize}
+
+\subsection{Espectrogramas de Mel en Decibelios}
+\noindent Una señal de audio muestreada discreta $y[n]$ a frecuencia de muestreo $f_s$ contiene toda la información acústica en el dominio del tiempo, pero mantiene oculta su estructura armónica instantánea. Para revelar cómo evoluciona el contenido frecuencial a lo largo del tiempo se emplea la Transformada de Fourier de Tiempo Corto (STFT), aplicando una función ventana $w[n]$ (habitualmente de tipo Hann) de longitud $N_{\text{fft}}$ con desplazamiento o salto $H$ entre tramas consecutivas:
+\begin{equation}
+    X(m, k) = \sum_{n=0}^{N_{\text{fft}}-1} y[n + mH]\, w[n]\, e^{-j 2\pi k n / N_{\text{fft}}}
+\end{equation}
+
+Posteriormente, el espectrograma de potencia $|X(m, k)|^2$ se proyecta sobre un banco de $B$ filtros triangulares solapados y espaciados uniformemente en la escala perceptual de Mel propuesta por Stevens et al. (1937). Esta transformación no lineal ofrece mayor resolución frecuencial en las bandas bajas y medias ---donde reside gran parte de la energía fundamental y de los primeros armónicos de las aves--- y comprime las bandas de muy alta frecuencia:
+\begin{equation}
+    m(f) = 2595 \cdot \log_{10}\left(1 + \frac{f}{700}\right)
+\end{equation}
+
+Finalmente, con el objeto de aproximar la respuesta logarítmica del sistema auditivo y comprimir el amplio rango dinámico de las señales acústicas, la energía integrada en cada banda de Mel $S_{\text{Mel}}(m, b)$ se convierte a escala logarítmica en decibelios (dB) respecto a la energía máxima de la ventana:
+\begin{equation}
+    S_{\text{dB}}(m, b) = 10 \cdot \log_{10}\left(\frac{\max(\varepsilon, S_{\text{Mel}}(m, b))}{\max(S_{\text{Mel}})}\right)
+\end{equation}
+donde $\varepsilon > 0$ evita indefiniciones numéricas. El resultado es una matriz bidimensional tiempo-frecuencia ---en este proyecto de dimensiones exactas $64 \times 173$ para ventanas de $4.0\text{ s}$ muestreadas a $22{,}050\text{ Hz}$---, análoga a una imagen monocanal en la que las franjas verticales representan pulsos breves y las trazas horizontales u oblicuas reflejan silbidos puros, trinos y series armónicas.
+
+\subsection{Redes Neuronales Convolucionales (CNN 2D)}
+
+\subsubsection{Fundamento y Principios Arquitectónicos}
+\noindent Las Redes Neuronales Convolucionales (CNN) fueron inspiradas por los estudios neurofisiológicos de Hubel y Wiesel (1962) sobre la organización jerárquica de células simples y complejas en el córtex visual primario. Se trata de redes neuronales \textit{feedforward} especializadas en procesar datos con topología de rejilla regular (imágenes o espectrogramas 2D) sin requerir una extracción manual rígida de descriptores acústicos (LeCun et al., 2015). Sus dos pilares conceptuales son:
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{Campo receptivo local:} Las correlaciones locales entre celdas adyacentes en tiempo y frecuencia resultan mucho más informativas que las relaciones entre puntos distantes del espectrograma. Cada neurona convolucional observa únicamente una vecindad local definida por el tamaño del núcleo o \textit{kernel} (por ejemplo, $3 \times 3$), mientras que las capas profundas integran estos rasgos elementales en representaciones semánticas de un canto completo.
+    \item \textbf{Compartición de parámetros:} Cada filtro convolucional utiliza exactamente los mismos pesos sinápticos al deslizarse sobre toda la matriz tiempo-frecuencia, reduciendo drásticamente el número de parámetros entrenables y otorgando equivariancia ante traslaciones temporales del canto.
+\end{itemize}
+
+\subsubsection{Componentes de la Arquitectura}
+\begin{enumerate}[leftmargin=1.8cm]
+    \item \textbf{Capa convolucional (\texttt{Conv2d}):} Ejecuta una correlación cruzada discreta multicanal deslizando $C_{\text{out}}$ filtros aprendibles sobre los mapas de características de entrada, generando mapas de activación sensibles a patrones espectrales específicos.
+    \item \textbf{Normalización por lotes (\texttt{BatchNorm2d} / \texttt{BatchNorm1d}):} Estandariza las activaciones intermedias a media cero y varianza unitaria dentro de cada mini-lote, mitigando el desplazamiento interno de covariables, estabilizando el flujo de gradientes y permitiendo tasas de aprendizaje más eficientes.
+    \item \textbf{Función de activación ReLU:} Definida como $\text{ReLU}(z) = \max(0, z)$. Su derivada constante igual a $1$ en toda la región positiva ($z > 0$) evita la saturación asintótica que afecta a funciones sigmoideas clásicas.
+    \item \textbf{Capa de agrupamiento (\textit{Pooling}):} Reduce progresivamente la resolución espacial de los mapas de características para controlar la complejidad computacional y ampliar el campo receptivo efectivo. El sistema combina \textbf{Max Pooling} ($2 \times 2$), que conserva las activaciones espectrales de mayor intensidad en cada subregión, y \textbf{Adaptive Average Pooling}, que resume cada canal en un estadístico global antes de la etapa de clasificación.
+    \item \textbf{Capa totalmente conectada y Softmax:} Tras vectorizar (\textit{Flatten}) el tensor resumen, las capas lineales densas proyectan las características hacia un vector de \textit{logits} $\mathbf{z} \in \mathbb{R}^K$ ($K = 39$ especies). La función \textbf{Softmax} transforma dichos \textit{logits} en una distribución de probabilidad multiclase normalizada:
+    \begin{equation}
+        \sigma(\mathbf{z})_j = \frac{e^{z_j}}{\sum_{k=1}^{K} e^{z_k}}, \qquad j = 1, \dots, K
+    \end{equation}
+\end{enumerate}
+
+\subsection{Problemas Comunes en el Entrenamiento y Soluciones Aplicadas}
+\noindent En el entrenamiento de arquitecturas neuronales profundas sobre conjuntos bioacústicos reales surgen tres problemas clásicos que condicionan la capacidad de generalización:
+
+\subsubsection{Desequilibrio de Datos}
+\noindent Se presenta cuando la frecuencia de muestras difiere entre categorías o condiciones de registro (por ejemplo, especies con 21 grabaciones frente a 27, y marcada asimetría en la calidad de grabación: 423 archivos de calidad \texttt{A}, 444 de calidad \texttt{B} y apenas 105 de calidad \texttt{C}). Sin mecanismos de compensación, el gradiente acumulado favorece a las clases o condiciones mayoritarias. Para mitigarlo, se implementa un \textbf{muestreo ponderado aleatorio (\texttt{WeightedRandomSampler})} que equilibra la probabilidad esperada de muestreo por especie y otorga un refuerzo controlado a las grabaciones de calidad \texttt{C} para fortalecer la tolerancia al ruido ambiental.
+
+\subsubsection{Desvanecimiento y Explosión de Gradiente}
+\noindent Al incrementar la profundidad de una red, la regla de la cadena multiplica derivadas locales desde la capa de salida hacia las primeras capas convolucionales. Si se emplean activaciones sigmoideas cuya derivada máxima es $\sigma'(x) \le \frac{1}{4}$ junto con pesos pequeños ($|w| < 1$), el producto acumulado decae exponencialmente (\textit{desvanecimiento}); inversamente, si los pesos crecen sin cota, las actualizaciones divergen (\textit{explosión}). En este sistema se previene mediante tres mecanismos sinérgicos: (a) uso exclusivo de activaciones \textbf{ReLU} en capas ocultas, (b) inserción de \textbf{BatchNorm} tras cada capa convolucional y densa intermedia, y (c) \textbf{recorte de norma de gradiente (\textit{gradient clipping})} con umbral máximo $2.0$ previo a cada paso del optimizador \texttt{AdamW}.
+
+\subsubsection{Sobreajuste (\textit{Overfitting})}
+\noindent Ocurre cuando la red memoriza patrones idiosincráticos y ruido particular del subconjunto de entrenamiento (logrando baja pérdida en \textit{train}), pero degrada su desempeño al evaluar grabaciones inéditas en \textit{validation} o \textit{test}. Dado el número acotado de grabaciones por especie frente a la dimensionalidad del espectrograma, se aplican simultáneamente cuatro estrategias de regularización:
+\begin{enumerate}[leftmargin=1.8cm]
+    \item \textbf{Aumento de datos (\textit{Data Augmentation}):} Aplicado únicamente en entrenamiento mediante desplazamiento temporal circular, ajuste aleatorio de ganancia espectral, ruido gaussiano aditivo moderado y \textbf{SpecAugment} (enmascaramiento aleatorio de bandas de frecuencia y bloques temporales; Park et al., 2019).
+    \item \textbf{Regularización de pesos y etiquetas:} Decaimiento de pesos L2 (\texttt{weight\_decay = 1e-4}) en \texttt{AdamW} y suavizado de etiquetas (\textit{label smoothing} $= 0.05$) en la entropía cruzada.
+    \item \textbf{Dropout (\texttt{Dropout2d} y \texttt{Dropout}):} Desactivación estocástica de mapas completos de características y neuronas densas durante el entrenamiento para reducir la coadaptación entre filtros.
+    \item \textbf{Detención temprana (\textit{Early Stopping}):} Monitoreo continuo de la pérdida de validación para detener el entrenamiento ante ausencia de mejora y restaurar automáticamente el mejor punto de control (\textit{checkpoint}).
+\end{enumerate}
+
+\subsection{Aprendizaje No Supervisado y Reducción Dimensional}
+\noindent Mientras las redes neuronales supervisadas optimizan pesos para minimizar una pérdida predefinida respecto a etiquetas dadas, el \textbf{Aprendizaje No Supervisado} infiere la estructura intrínseca de los datos sin acceder a las respuestas correctas.
+
+\subsubsection{Extracción Paramétrica de Características Bioacústicas}
+\noindent En ausencia de una arquitectura convolucional supervisada para extracción guiada por clase, los algoritmos tradicionales requieren comprimir el audio en descriptores físicos de dimensión fija. Destacan los \textbf{Coeficientes Cepstrales de las Frecuencias de Mel (MFCCs)}, que capturan la envolvente espectral (el timbre del tracto vocal aviar) aplicando una Transformada Discreta del Coseno (DCT) al espectrograma de Mel en decibelios. Adicionalmente, métricas como el \textit{Centroide Espectral}, el \textit{Ancho de Banda}, la \textit{Frecuencia de Corte Rolloff 85\%}, la \textit{Planitud Espectral (Flatness)} y la \textit{Tasa Silábica} describen la morfología física y temporal de la señal.
+
+\subsubsection{Análisis de Componentes Principales (PCA) y t-SNE}
+\noindent El \textbf{PCA} es una transformación ortogonal lineal que proyecta variables potencialmente colineales hacia componentes ortogonales no correlacionados que maximizan la varianza explicada (Jolliffe \& Cadima, 2016), atenuando la maldición de la dimensionalidad. Complementariamente, el \textbf{t-SNE} (\textit{t-Distributed Stochastic Neighbor Embedding}; van der Maaten \& Hinton, 2008) es una proyección no lineal que preserva la estructura vecinal local en 2D para inspección visual interactiva sin emplearse como espacio de ajuste métrico.
+
+\subsubsection{Algoritmos de \textit{Clustering} y Métricas de Validación}
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{K-Means:} Algoritmo particional iterativo que divide el conjunto en $K$ clústeres minimizando la inercia o suma de distancias cuadráticas intra-clúster respecto a sus centroides (MacQueen, 1967).
+    \item \textbf{Agrupamiento Jerárquico Aglomerativo (Ward):} Construye una jerarquía ascendente (dendrograma) fusionando los pares de grupos que producen el menor incremento en la varianza total intra-clúster en cada paso.
+    \item \textbf{HDBSCAN:} Algoritmo basado en densidad jerárquica que detecta núcleos densos separados por valles dispersos y etiqueta puntos fronterizos como ruido (\texttt{-1}; Campello et al., 2013).
+    \item \textbf{Métricas Internas y Externas \textit{Post-Hoc}:} El \textbf{Coeficiente de Silueta} ($[-1, 1]$; Rousseeuw, 1987), el índice \textbf{Davies-Bouldin} ($\downarrow$) y \textbf{Calinski-Harabasz} ($\uparrow$) evalúan la separación geométrica sin etiquetas. La \textbf{Información Mutua Normalizada (NMI)} y el \textbf{Índice Rand Ajustado (ARI)} evalúan \textit{post-hoc} la concordancia entre clústeres y categorías biológicas externas.
+\end{itemize}
+
+% ==============================================================================
+% IV. MARCO REFERENCIAL Y ANÁLISIS EXPLORATORIO PRE-ENTRENAMIENTO
+% ==============================================================================
+\section{Marco Referencial y Análisis Exploratorio de Datos}
+
+\subsection{Planteamiento y Sustentación del Problema}
+\noindent El monitoreo acústico pasivo de avifauna aporta tanto al inventario de biodiversidad en Bolivia como a estudios de conservación frente a la fragmentación de hábitat. Sin embargo, el procesamiento automático de grabaciones bioacústicas de campo enfrenta cuatro desafíos técnicos concretos observados empíricamente sobre el corpus:
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{Heterogeneidad de formatos y frecuencias de muestreo:} Las grabaciones abarcan desde el 8 de enero de 1984 hasta registros catalogados en 2026 aportados por 32 grabadores distintos, almacenadas en \textbf{858 archivos \texttt{.mp3} (88.3\%)} y \textbf{114 \texttt{.wav} (11.7\%)} con frecuencias heterogéneas predominantes de $44{,}100\text{ Hz}$ (667 audios) y $48{,}000\text{ Hz}$ (276 audios).
+    \item \textbf{Variabilidad extrema de duración:} Abarca desde fragmentos breves de \textbf{2.48 s} hasta pistas continuas de \textbf{710.46 s}, con mediana de \textbf{35.91 s}, media de \textbf{55.39 s} y un total acumulado de \textbf{14.95 horas} de audio.
+    \item \textbf{Ruido ambiental y niveles de calidad (\texttt{A}, \texttt{B}, \texttt{C}):} Categorizadas bajo el estándar del repositorio Xeno-canto (Xeno-canto Foundation, 2026), las calidades \texttt{A} (423), \texttt{B} (444) y \texttt{C} (105) reflejan la presencia variable de viento, lluvia, insectos y cantos superpuestos.
+    \item \textbf{Diversidad de repertorios vocales:} Coexisten cantos territoriales (\textit{song}: 615, 63.3\%), llamados cortos (\textit{call}: 319, 32.8\%), dúos (\textit{duet}: 11), subcantos (\textit{subsong}: 10) y otras 17 variantes menores.
+\end{itemize}
+
+\subsection{Auditoría Cuantitativa y Observación Pre-Entrenamiento (EDA)}
+\noindent El punto de partida es el archivo \texttt{CSV/manifest\_verificado.csv} con \textbf{1{,}000 filas}. Tras ejecutar \texttt{src/data/clean\_csv.py}, la Tabla~\ref{tab:resumen_dataset} resume la depuración exacta hacia las \textbf{972 grabaciones limpias} de \textbf{39 especies}.
+
+\begin{table}[H]
+    \centering
+    \caption{Resumen cuantitativo de auditoría y composición del conjunto de datos depurado}
+    \label{tab:resumen_dataset}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{7.4cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Indicador del Conjunto de Datos} & \textbf{Valor Verificado} \\
+        \midrule
+        Registros iniciales en \texttt{manifest\_verificado.csv} & 1{,}000 registros \\
+        Registros excluidos de clase indeterminada (\textit{Mystery mystery}) & 27 registros \\
+        Registros excluidos por ausencia física en disco (\texttt{XC1630.mp3}) & 1 registro \\
+        \textbf{Grabaciones válidas finales (\texttt{dataset\_limpio.csv})} & \textbf{972 grabaciones} \\
+        \textbf{Grabaciones decodificables con espectrograma} & \textbf{968 grabaciones (2{,}813 ventanas)} \\
+        \textbf{Número de especies clasificables} & \textbf{39 especies} \\
+        Rango de muestras por especie & 21 a 27 grabaciones \\
+        Distribución por formato de archivo & 858 MP3 (88.3\%) / 114 WAV (11.7\%) \\
+        Distribución por calidad (\texttt{A} / \texttt{B} / \texttt{C}) & 423 (43.5\%) / 444 (45.7\%) / 105 (10.8\%) \\
+        Duración mínima / mediana / media / máxima & 2.48 s / 35.91 s / 55.39 s / 710.46 s \\
+        Duración acumulada total & 14.95 horas \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{4pt}
+    \begin{flushleft}
+        \footnotesize\textit{Nota.} Datos extraídos de \texttt{data/processed/audit\_limpieza.json}, \texttt{artifacts/metrics/dataset\_stats.json} y \texttt{data/spectrograms/extraction\_errors.json}.
+    \end{flushleft}
+\end{table}
+
+\subsection{Cobertura Geográfica y Taxonómica}
+\noindent Todos los registros conservados corresponden a localidades georreferenciadas dentro de \textbf{Bolivia}, abarcando ecorregiones distribuidas principalmente en los departamentos de \textbf{Santa Cruz}, \textbf{La Paz}, \textbf{Cochabamba}, \textbf{Beni}, \textbf{Chuquisaca}, \textbf{Pando} y \textbf{Tarija}. Entre las familias ornitológicas representadas destacan furnáridos como horneros y colaespinas (\textit{Asthenes dorbignyi}, \textit{Asthenes harterti}, \textit{Cranioleuca albiceps}), tapaculos andinos de vocalización repetitiva (\textit{Scytalopus parvirostris}, \textit{Scytalopus schulenbergi}, \textit{Scytalopus bolivianus}, \textit{Scytalopus zimmeri}), hormigueros (\textit{Thamnophilus aethiops}, \textit{Thamnophilus caerulescens}, \textit{Pyriglena maura}), trogloditas (\textit{Cantorchilus guarayanus}, \textit{Pheugopedius genibarbis}, \textit{Troglodytes aedon}), túrdidos (\textit{Turdus hauxwelli}, \textit{Turdus leucomelas}), psitácidos (\textit{Psittacara mitratus}, \textit{Pyrrhura molinae}) y colúmbidos (\textit{Patagioenas plumbea}).
+
+\subsection{Distribución por Tipo de Vocalización Principal}
+\noindent Al normalizar el atributo \texttt{tipo\_vocalizacion}, predominan las emisiones territoriales de canto (\texttt{song}: 615 grabaciones, 63.3\%) y llamado (\texttt{call}: 319 grabaciones, 32.8\%), seguidas por dúos (\texttt{duet}: 11), subcantos (\texttt{subsong}: 10) y variantes específicas (\texttt{stuttersong}: 4, \texttt{vocalizations}: 4, junto con otras 9 ocurrencias minoritarias).
+
+La inspección visual previa al modelado (Figuras~\ref{fig:stat01_auditoria} y~\ref{fig:stat02_eda}) reveló dos hallazgos decisivos para el diseño experimental: (1) aunque el balance entre especies es relativamente parejo (21 a 27 muestras), existe una marcada asimetría interna de calidades donde especies como \textit{Asthenes dorbignyi} concentran mayoría de registros B/C mientras otras como \textit{Cantorchilus guarayanus} cuentan con 27/27 registros de calidad A; y (2) la fuerte asimetría positiva de duraciones ($2.48\text{ s}$ a $710.46\text{ s}$) hacía inviable alimentar pistas completas de longitud variable a una CNN 2D, justificando fijar ventanas activas de $4.0\text{ s}$ con tope de lectura de $60.0\text{ s}$.
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{stat01_auditoria_y_desbalance_pre_limpieza.png}{0.96\textwidth}{Gráfica estadística pre-entrenamiento generada en documentacion/figuras\_overleaf/ mostrando el embudo de depuración (1,000 -> 972 -> 968) y barras apiladas A/B/C de las 39 especies.}
+    \caption{Auditoría cuantitativa pre-limpieza y composición por calidad (\texttt{A}/\texttt{B}/\texttt{C}) a través de las 39 especies.}
+    \label{fig:stat01_auditoria}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{stat02_distribucion_duraciones_y_vocalizaciones.png}{0.96\textwidth}{Gráfica estadística EDA mostrando histograma logarítmico de duraciones, categorías de vocalización y distribución de formatos/muestreo.}
+    \caption{Análisis exploratorio pre-entrenamiento: distribución logarítmica de duraciones, repertorio vocal y heterogeneidad técnica.}
+    \label{fig:stat02_eda}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{fig1_explorador_dataset.png}{0.95\textwidth}{Captura de pantalla de la pestaña «Dataset» en la aplicación web React mostrando tarjetas KPI, auditoría de limpieza, distribuciones y catálogo de 39 especies.}
+    \caption{Vista «Explorador del Dataset» en la interfaz web React.}
+    \label{fig:explorador_dataset}
+\end{figure}
+
+% ==============================================================================
+% V. INGENIERÍA DEL SISTEMA (FASE 1: MODELO SUPERVISADO)
+% ==============================================================================
+\section{Ingeniería del Sistema (Fase 1: Modelo Supervisado)}
+
+\subsection{Preprocesamiento del Dataset y Cadena de Señales}
+
+\subsubsection{Limpieza Automatizada del CSV (\texttt{dataset\_limpio.csv})}
+\noindent El archivo manifiesto base proporcionado en \texttt{CSV/manifest\_verificado.csv} contiene \textbf{1{,}000 filas} con 16 columnas, incluyendo metadatos editoriales y enlaces externos (\texttt{url\_audio}, \texttt{url\_ficha}, \texttt{licencia}, \texttt{grabador}, \texttt{pais}, \texttt{localidad}, \texttt{fecha}, \texttt{nombre\_archivo\_origen}, \texttt{lat}, \texttt{lon}), rutas absolutas heredadas de un entorno Linux/Google Colab (\texttt{/content/aves\_bolivia\_1000/audios/...}) y \textbf{27 registros} asignados a la clase indeterminada \texttt{"Mystery mystery"}.
+
+Para garantizar total reproducibilidad en sistemas operativos Windows y portabilidad entre los equipos de trabajo, se implementó el módulo \texttt{src/data/clean\_csv.py}, ejecutable desde la raíz del proyecto mediante:
+
+\begin{lstlisting}[language=bash, caption={Ejecución del módulo automatizado de depuración del manifiesto CSV}]
+.\.venv\Scripts\python.exe -m src.data.clean_csv
+\end{lstlisting}
+
+El proceso ejecuta cinco etapas determinísticas:
+\begin{enumerate}[leftmargin=1.8cm]
+    \item \textbf{Exclusión de clase indeterminada y validación de unicidad:} Se descartan todos los registros con atributo \texttt{especie} vacío o igual a \texttt{"Mystery mystery"} (27 filas excluidas) y se verifica la unicidad del identificador \texttt{id} (0 registros duplicados).
+    \item \textbf{Normalización taxonómica y rutas relativas portables:} Se estandarizan los nombres científicos (\texttt{especie}), se deriva \texttt{especie\_carpeta} reemplazando espacios por guion bajo (\texttt{\_}) y se construye \texttt{ruta\_relativa} en formato POSIX portable relativa a la raíz del proyecto (\texttt{Audios/<Especie>/<archivo>}), prohibiendo cualquier ruta absoluta dependiente de máquina mediante \texttt{src/config.py} y \texttt{pathlib}.
+    \item \textbf{Verificación física y compatibilidad con limpieza manual de audios:} Para cada registro se comprueba su existencia real en disco. Si un integrante limpia o convierte un audio manualmente (por ejemplo, de \texttt{.mp3} a \texttt{.wav} conservando el prefijo \texttt{XC<id>}), la función \texttt{resolve\_audio\_path()} localiza automáticamente la nueva versión en \texttt{Audios/<Especie>/}. Posteriormente, la librería \texttt{soundfile.info()} (Geier \& de Castro Lopo, 2024) verifica legibilidad, número de canales, frecuencia de muestreo y duración real (\texttt{duracion\_seg >= 0.3 s}). En esta auditoría se detectó y excluyó 1 archivo ausente en disco (\texttt{id=1630}, \textit{Patagioenas plumbea}, ruta esperada \texttt{XC1630.mp3}) y se corrigió la duración real frente al manifiesto en 6 registros con discrepancia superior a 5 segundos.
+    \item \textbf{Selección estricta de columnas útiles:} El archivo \texttt{data/processed/dataset\_limpio.csv} conserva únicamente las 10 columnas esenciales para el modelado y el análisis estadístico: \texttt{id}, \texttt{especie}, \texttt{especie\_carpeta}, \texttt{ruta\_relativa}, \texttt{calidad}, \texttt{tipo\_vocalizacion}, \texttt{tipo\_vocalizacion\_principal}, \texttt{duracion\_seg}, \texttt{sample\_rate} y \texttt{canales}.
+    \item \textbf{Generación de artefactos de auditoría:} El módulo exporta simultáneamente \texttt{data/processed/audit\_limpieza.json} y \texttt{artifacts/metrics/dataset\_stats.json}, dejando trazabilidad completa del paso de 1{,}000 registros iniciales a 972 grabaciones válidas de 39 especies.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{fig2_terminal_clean_csv.png}{0.92\textwidth}{Captura de pantalla de terminal ejecutando python -m src.data.clean\_csv con el resumen de exclusiones y dataset\_limpio.csv.}
+    \caption{Ejecución en consola de \texttt{src.data.clean\_csv} consolidando las 972 grabaciones válidas.}
+    \label{fig:terminal_clean_csv}
+\end{figure}
+
+\subsubsection{Protocolo de Re-ejecución tras Limpieza Directa de Audios}
+\noindent Cuando el equipo realice tareas de depuración acústica directamente sobre archivos individuales dentro de \texttt{Audios/<Especie>/} (como recorte de silencios prolongados, filtrado pasa-banda o conversión a formato sin pérdida \texttt{.wav}), basta con ejecutar secuencialmente los dos comandos siguientes para recalcular metadatos, particiones y espectrogramas sin intervenir manualmente ningún archivo CSV:
+
+\begin{lstlisting}[language=bash, caption={Protocolo de sincronización automática tras modificar archivos de audio}]
+.\.venv\Scripts\python.exe -m src.data.clean_csv
+.\.venv\Scripts\python.exe -m src.data.extract_spectrograms
+\end{lstlisting}
+
+\subsubsection{Estandarización de Señales y Extracción de Espectrogramas de Mel}
+\noindent El procesamiento acústico en lote se implementa en \texttt{src/data/extract\_spectrograms.py} bajo bloques aislados \texttt{try/except} por grabación, evitando que archivos con tramas dañadas interrumpan la ejecución completa:
+\begin{enumerate}[leftmargin=1.8cm]
+    \item \textbf{División estratificada sin fuga de datos (\texttt{data/processed/splits.csv}):} Antes de segmentar ventanas temporales, las 972 grabaciones limpias se dividen de manera estratificada por especie en \textbf{70\% entrenamiento (680 audios)}, \textbf{15\% validación (146 audios)} y \textbf{15\% prueba (146 audios)} con semilla aleatoria fija \texttt{42}. Esta estrategia garantiza que ninguna grabación comparta ventanas entre distintos subconjuntos de evaluación.
+    \item \textbf{Estandarización de forma de onda:} Cada archivo se decodifica de manera nativa mediante \texttt{soundfile} (limitado a los primeros $60.0\text{ s}$ para mantener eficiencia computacional en pistas superiores a 10 minutos), se mezcla a canal \textbf{mono}, se remuestrea determinísticamente a $22{,}050\text{ Hz}$ mediante filtrado polifásico (\texttt{scipy.signal.resample\_poly}; Virtanen et al., 2020), se elimina el desplazamiento de corriente continua (DC) y se normaliza por amplitud pico.
+    \item \textbf{Selección energética de ventanas de $4.0\text{ s}$:} Para grabaciones de duración inferior a $4.0\text{ s}$ ($88{,}200$ muestras) se aplica repetición cíclica (\textit{tiling}) hasta completar $4.0\text{ s}$. Para grabaciones mayores se evalúan ventanas candidatas con salto de $2.0\text{ s}$ tras aplicar un filtro digital de pre-énfasis ($y[n] - 0.95\,y[n-1]$) que atenúa el ruido grave de viento, seleccionando hasta \textbf{3 ventanas de $4.0\text{ s}$} de mayor energía RMS con solapamiento máximo del 50\%.
+    \item \textbf{Cálculo de espectrogramas de Mel en dB:} Sobre cada ventana seleccionada se aplica una STFT con ventana Hann (\texttt{n\_fft = 1024}, \texttt{hop\_length = 512}), proyectada sobre un banco de \textbf{64 filtros triangulares Mel} comprendidos entre $300\text{ Hz}$ y $11{,}025\text{ Hz}$ (normalización Slaney) y convertida a decibelios en el rango $[-80.0, 0.0]\text{ dB}$, generando matrices de dimensión fija $(64, 173)$ almacenadas en precisión media \texttt{float16} (\texttt{.npy}) bajo \texttt{data/spectrograms/}.
+\end{enumerate}
+
+Tras la ejecución se procesaron \textbf{968 de 972 grabaciones} (677 entrenamiento, 146 validación y 145 prueba) generando \textbf{2{,}813 espectrogramas}, aislando 4 archivos \texttt{.mp3} con tramas corruptas (\texttt{XC1702.mp3}, \texttt{XC2540.mp3}, \texttt{XC2541.mp3}, \texttt{XC1837.mp3}) en \texttt{extraction\_errors.json}. La Figura~\ref{fig:stat03_senales} documenta empíricamente esta transformación sobre la grabación real \texttt{XC1642} (\textit{Asthenes dorbignyi}), evidenciando cómo el criterio RMS selecciona exactamente los instantes de canto activo y descarta pausas silenciosas, mientras la escala Mel expande la resolución en armónicos entre $1$ y $6\text{ kHz}$.
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{stat03_cadena_procesamiento_senal_y_seleccion_energetica.png}{0.96\textwidth}{Gráfica empírica de procesamiento de señal sobre XC1642: forma de onda 1D, puntuación RMS pre-enfatizada, STFT lineal y espectrograma Mel-dB final 64x173.}
+    \caption{Evidencia empírica de la cadena de transformación acústica 1D $\to$ selección energética $\to$ tensor Mel 2D.}
+    \label{fig:stat03_senales}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Especificaciones de herramientas y librerías empleadas en el preprocesamiento acústico}
+    \label{tab:herramientas_preproc}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.5cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Herramienta / Librería} & \textbf{Versión y Rol en el Flujo de Preprocesamiento} \\
+        \midrule
+        Python (\texttt{cp314}) + \texttt{pathlib} & Lenguaje base (v3.14.7) y resolución portable de rutas relativas entre plataformas. \\
+        SoundFile (\texttt{libsndfile}) & Lectura nativa de formatos \texttt{.mp3} y \texttt{.wav}, inspección de duración, SR y canales. \\
+        SciPy (\texttt{scipy.signal}) & Remuestreo polifásico (\texttt{resample\_poly}) y cálculo de STFT con ventana Hann. \\
+        NumPy y Pandas & Construcción del banco de filtros Mel, conversión logarítmica dB y depuración tabular. \\
+        Scikit-learn & Partición estratificada por especie (\texttt{train\_test\_split} 70\% / 15\% / 15\%). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{fig3_terminal_spectrograms.png}{0.92\textwidth}{Captura de terminal PowerShell ejecutando python -m src.data.extract\_spectrograms con las 2,813 ventanas y 4 errores aislados.}
+    \caption{Salida en consola tras la extracción en lote de espectrogramas de Mel.}
+    \label{fig:terminal_spectrograms}
+\end{figure}
+
+\subsection{Entrenamiento y Regularización de \texttt{BirdCNN2D}}
+
+\subsubsection{Arquitectura y Variabilidad Inter-Especie Observada}
+\noindent En \texttt{src/model/cnn2d.py} se diseñó \texttt{BirdCNN2D} sobre PyTorch (\texttt{torch 2.15.0+cpu}; Paszke et al., 2019), cuya estructura se detalla en la Tabla~\ref{tab:arquitectura_cnn} totalizando \textbf{248{,}911 parámetros entrenables}. La inspección comparativa previa al entrenamiento (Figura~\ref{fig:stat04_mosaico}) confirmó por qué la CNN 2D resulta idónea frente a plantillas rígidas: \textit{Patagioenas plumbea} concentra energía grave pulsante por debajo de la banda Mel 20, \textit{Stigmatura budytoides} exhibe modulaciones rápidas en ráfagas repetitivas, \textit{Saltator aurantiirostris} presenta trazas silbadas definidas y grabaciones calidad \texttt{C} como \textit{Asthenes dorbignyi} introducen banda ancha ruidosa que exige regularización mediante \textit{SpecAugment}.
+
+\begin{table}[H]
+    \centering
+    \caption{Estructura por capas y dimensiones de salida de la arquitectura \texttt{BirdCNN2D}}
+    \label{tab:arquitectura_cnn}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{3.4cm}}
+        \toprule
+        \textbf{Bloque / Capa} & \textbf{Operación Principal} & \textbf{Salida $(C, F, T)$} & \textbf{Regularización} \\
+        \midrule
+        Entrada & Espectrograma Mel dB normalizado & $(1, 64, 173)$ & Estandarización ($\mu=0, \sigma=1$) \\
+        Bloque 1 (Stem) & \texttt{Conv2d(1$\to$24, k=5, s=2, p=2)} + \texttt{BN} + \texttt{ReLU} + \texttt{MaxPool(2)} & $(24, 16, 43)$ & \texttt{Dropout2d(0.10)} \\
+        Bloque 2 & \texttt{Conv2d(24$\to$48, k=3, p=1)} + \texttt{BN} + \texttt{ReLU} + \texttt{MaxPool(2)} & $(48, 8, 21)$ & \texttt{Dropout2d(0.15)} \\
+        Bloque 3 & \texttt{Conv2d(48$\to$96, k=3, p=1)} + \texttt{BN} + \texttt{ReLU} + \texttt{MaxPool(2)} & $(96, 4, 10)$ & \texttt{Dropout2d(0.20)} \\
+        Bloque 4 & \texttt{Conv2d(96$\to$192, k=3, p=1)} + \texttt{BN} + \texttt{ReLU} + \texttt{AdaptiveAvgPool(1,1)} & $(192, 1, 1)$ & — \\
+        Clasificador Denso & \texttt{Flatten} $\to$ \texttt{Linear(192$\to$128)} + \texttt{BN1d} + \texttt{ReLU} $\to$ \texttt{Linear(128$\to$39)} & $(39,)$ \textit{logits} & \texttt{Dropout(0.35)} y \texttt{Dropout(0.25)} \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{4pt}
+    \begin{flushleft}
+        \footnotesize\textit{Nota.} En evaluación e inferencia se aplica Softmax sobre los 39 \textit{logits} y se promedian las probabilidades entre las ventanas de una misma grabación.
+    \end{flushleft}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{stat04_mosaico_comparativo_especies_y_specaugment.png}{0.96\textwidth}{Mosaico comparativo de espectrogramas reales de 4 especies bolivianas contrastantes (fila superior) y efecto empírico progresivo del pipeline de aumento de datos con SpecAugment (fila inferior).}
+    \caption{Firmas tiempo-frecuencia contrastantes y efecto visual de regularización con \textit{Time Roll}, ruido gaussiano y \textit{SpecAugment}.}
+    \label{fig:stat04_mosaico}
+\end{figure}
+
+\subsubsection{Estrategias de Control y Dinámica de Convergencia}
+\noindent En los módulos \texttt{src/model/dataset.py} y \texttt{src/model/train.py} se integraron las siguientes políticas de control del aprendizaje:
+\begin{enumerate}[leftmargin=1.8cm]
+    \item \textbf{Partición estratificada sin fuga de datos:} Entrenamiento con 1{,}956 ventanas (677 grabaciones), validación con 428 ventanas (146 grabaciones) y prueba independiente con 429 ventanas (145 grabaciones), verificando intersección nula de identificadores \texttt{id} entre subconjuntos.
+    \item \textbf{Muestreo ponderado (\texttt{WeightedRandomSampler}):} Aplicado exclusivamente en entrenamiento para equilibrar la representación entre especies (21 a 27 grabaciones) e incrementar la ponderación de las grabaciones de calidad \texttt{C} (\texttt{factor = 1.15}) frente a las de calidad \texttt{A} y \texttt{B} (\texttt{factor = 1.00}).
+    \item \textbf{Aumento de datos espectrales en tiempo real (solo en entrenamiento):}
+    \begin{itemize}[leftmargin=1.2cm]
+        \item Desplazamiento temporal circular aleatorio de $\pm 30$ tramas.
+        \item Escalamiento aleatorio de contraste espectral ($\text{gain} \sim U(0.85, 1.15)$).
+        \item \textbf{SpecAugment:} Entre 1 y 2 máscaras horizontales de frecuencia (ancho de 2 a 8 bandas) y entre 1 y 2 máscaras verticales de tiempo (ancho de 4 a 22 tramas).
+        \item Inyección de ruido gaussiano aditivo ($\sigma \sim U(0.02, 0.12)$).
+    \end{itemize}
+    \item \textbf{Optimización y control de convergencia:} Función de pérdida \texttt{CrossEntropyLoss(label\_smoothing=0.05)}; optimizador \texttt{AdamW} con tasa de aprendizaje inicial $\text{lr} = 2 \times 10^{-3}$ y decaimiento de pesos L2 $\texttt{weight\_decay} = 10^{-4}$; planificador adaptativo \texttt{ReduceLROnPlateau(mode="min", factor=0.5, patience=3)} monitoreando \texttt{val\_loss}; recorte de norma de gradiente (\texttt{max\_norm = 2.0}); y \textbf{Early Stopping} con paciencia de 8 épocas, resguardando el mejor modelo en \texttt{artifacts/models/best\_bird\_cnn.pt} junto con \texttt{class\_mapping.json} y \texttt{model\_config.json}.
+\end{enumerate}
+
+Las 30 épocas completas ejecutadas localmente en CPU mediante \texttt{.\textbackslash.venv\textbackslash Scripts\textbackslash python.exe -u -m src.model.train} totalizaron \textbf{638.72 segundos} según \texttt{training\_history.json} (Tabla~\ref{tab:hitos_entrenamiento}, Figura~\ref{fig:stat05_convergencia}).
+
+\begin{table}[H]
+    \centering
+    \caption{Hitos de convergencia registrados durante el entrenamiento de \texttt{BirdCNN2D} (\texttt{training\_history.json})}
+    \label{tab:hitos_entrenamiento}
+    \small
+    \begin{tabularx}{\textwidth}{>{\centering\arraybackslash}p{1.3cm} >{\centering\arraybackslash}p{1.9cm} >{\centering\arraybackslash}p{1.9cm} >{\centering\arraybackslash}p{2.0cm} >{\centering\arraybackslash}p{2.0cm} >{\centering\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Época} & \textbf{Train Loss} & \textbf{Train Acc} & \textbf{Val Loss} & \textbf{Val Acc} & \textbf{Tiempo (s)} & \textbf{Estado del Checkpoint} \\
+        \midrule
+        1 & 3.6232 & 5.98\% & 3.4753 & 7.53\% & 29.04 & Inicialización \\
+        5 & 2.7184 & 28.12\% & 2.3183 & 37.67\% & 17.73 & Mejora sostenida \\
+        10 & 2.3057 & 37.88\% & 1.8644 & 52.74\% & 17.13 & Checkpoint mejorado \\
+        18 & 1.9918 & 48.98\% & 1.5805 & 58.22\% & 24.91 & Checkpoint mejorado \\
+        27 & 1.6559 & 59.82\% & 1.4923 & 60.27\% & 18.17 & Empate en exactitud \\
+        \textbf{28} & \textbf{1.6700} & \textbf{58.23\%} & \textbf{1.4707} & \textbf{60.27\%} & \textbf{19.64} & \textbf{Mejor modelo guardado} \\
+        30 & 1.6443 & 60.12\% & 1.5502 & 59.59\% & 17.75 & Fin de 30 épocas \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{stat05_dinamica_convergencia_y_brecha_generalizacion.png}{0.96\textwidth}{Curvas reales de pérdida y exactitud durante 30 épocas comparando entrenamiento, validación por ventana y validación agregada por grabación hasta el óptimo en la época 28.}
+    \caption{Dinámica empírica de convergencia de \texttt{BirdCNN2D} y brecha de generalización.}
+    \label{fig:stat05_convergencia}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{fig4_terminal_train.png}{0.92\textwidth}{Captura de terminal PowerShell ejecutando python -u -m src.model.train con el guardado de *BEST* en la época 28.}
+    \caption{Progreso del entrenamiento en consola mediante \texttt{src.model.train}.}
+    \label{fig:terminal_train}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Especificaciones del entorno de hardware y software de ejecución}
+    \label{tab:hw_sw}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Componente} & \textbf{Especificación Utilizada} \\
+        \midrule
+        Sistema Operativo & Windows (ejecución local mediante PowerShell) \\
+        Procesador y Memoria & AMD A10-7700K Radeon R7 (4 núcleos CPU) / 16 GB RAM \\
+        Framework de Deep Learning & PyTorch \texttt{2.15.0+cpu} (4 hilos de cómputo) \\
+        Entorno Python & Python \texttt{3.14.7} en entorno virtual aislado \texttt{.venv} \\
+        Artefactos Serializados & \texttt{best\_bird\_cnn.pt} ($\approx 1.0\text{ MB}$) y \texttt{unsupervised\_clustering.joblib} ($\approx 20\text{ KB}$) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Validación Post-Entrenamiento y Análisis de Errores Supervisado}
+
+\subsubsection{Validación en el Conjunto de Prueba Independiente (\texttt{test})}
+\noindent Evaluado sobre las \textbf{145 grabaciones independientes} del conjunto de prueba (429 ventanas de 4 s) con los pesos óptimos de la época 28, \texttt{src/model/evaluate.py} registró los resultados consolidados en la Tabla~\ref{tab:metricas_test}.
+
+\begin{table}[H]
+    \centering
+    \caption{Métricas globales de generalización obtenidas sobre el conjunto de prueba independiente}
+    \label{tab:metricas_test}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.2cm} >{\centering\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Métrica de Evaluación (\textit{Test Set})} & \textbf{Valor Obtenido} & \textbf{Interpretación Técnica} \\
+        \midrule
+        Test Loss (NLL por grabación) & 1.34513 & Coherente con validación (\texttt{1.4707}), sin sobreajuste. \\
+        \textbf{Accuracy (por grabación)} & \textbf{65.52\%} & \textbf{25.6$\times$ superior al azar uniforme} ($1/39 = 2.56\%$). \\
+        Accuracy (por ventana individual) & 63.40\% & La agregación multi-ventana aporta $+2.12\%$. \\
+        \textbf{Top-3 Accuracy} & \textbf{81.38\%} & En 4 de cada 5 audios la especie real figura en el Top-3. \\
+        \textbf{Top-5 Accuracy} & \textbf{87.59\%} & Alto poder de filtrado como asistente bioacústico. \\
+        Precision Macro / Ponderada & 0.6659 / 0.6639 & Buen equilibrio de exactitud positiva entre especies. \\
+        Recall Macro / Ponderada & 0.6581 / 0.6552 & Cobertura consistente a través de las 39 clases. \\
+        \textbf{F1-Score Macro / Ponderado} & \textbf{0.6332 / 0.6308} & Generalización sólida en clasificación multiclase. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsubsection{Diagnóstico por Calidad, Confusión Multiclase, Curva Top-$k$ y Calibración}
+\noindent La desagregación por calidad (Tabla~\ref{tab:metricas_calidad}) demuestra cuantitativamente que las muestras de calidad \texttt{A} y \texttt{B} alcanzan entre $64.06\%$ y $70.59\%$, mientras las pistas de calidad \texttt{C} ($10.8\%$ del corpus) descienden a $46.15\%$. Respecto al tipo de vocalización principal, el modelo logra $65.35\%$ en \textit{song} ($66/101$) y $65.79\%$ en \textit{call} ($25/38$), acertando $100\%$ en \textit{duet} ($n=2$), \textit{subsong} ($n=1$) y \textit{stuttersong} ($n=1$), y fallando únicamente en variantes únicas subrepresentadas (\textit{rattles} y \textit{scold}).
+
+\begin{table}[H]
+    \centering
+    \caption{Desempeño del modelo segmentado por calidad de grabación (\texttt{A}, \texttt{B}, \texttt{C}) en el conjunto de prueba}
+    \label{tab:metricas_calidad}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{2.3cm} >{\centering\arraybackslash}p{2.0cm} >{\centering\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{2.5cm}}
+        \toprule
+        \textbf{Calidad} & \textbf{Grabaciones} & \textbf{Aciertos} & \textbf{Accuracy} & \textbf{F1 Macro} & \textbf{Confianza Media} \\
+        \midrule
+        \textbf{A (Alta)} & 64 & 41 & \textbf{64.06\%} & 0.5527 & 63.07\% \\
+        \textbf{B (Buena)} & 68 & 48 & \textbf{70.59\%} & 0.6245 & 52.94\% \\
+        \textbf{C (Ruidosa)} & 13 & 6 & \textbf{46.15\%} & 0.3111 & 50.16\% \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+A nivel taxonómico (\texttt{confusion\_matrix.json}), destacan con desempeño sobresaliente \textit{Psarocolius atrovirens} ($\text{F1} = 1.00$), \textit{Saltator aurantiirostris} ($\text{F1} = 1.00$), \textit{Elaenia parvirostris} ($\text{F1} = 0.8889$), \textit{Psittacara mitratus} ($\text{F1} = 0.8889$), \textit{Pyrrhura molinae} ($\text{F1} = 0.8889$), \textit{Myrmoborus myotherinus} ($\text{F1} = 0.8571$), \textit{Scytalopus bolivianus} ($\text{F1} = 0.8571$), \textit{Scytalopus schulenbergi} ($\text{F1} = 0.8571$) y \textit{Taraba major} ($\text{F1} = 0.8571$). Por el contrario, los pares de especies más confundidos corresponden a \textit{Cantorchilus guarayanus} $\to$ \textit{Henicorhina leucophrys} (2 casos, ambos miembros de la familia \textit{Troglodytidae} con frases rápidas en rangos frecuenciales superpuestos), \textit{Chiroxiphia boliviana} $\to$ \textit{Scytalopus zimmeri} (2 casos) y \textit{Troglodytes aedon} $\to$ \textit{Myiothlypis bivittata} (2 casos). Las especies críticas en prueba ($\text{F1} = 0.0$) fueron \textit{Atlapetes rufinucha} ($n=3$), \textit{Cantorchilus guarayanus} ($n=4$) y \textit{Troglodytes aedon} ($n=4$), atribuible a la amplitud de sus repertorios vocales y similitud espectral con otras aves del sotobosque.
+
+Complementariamente, el diagnóstico estadístico en alta resolución (Figuras~\ref{fig:stat06_cm} y~\ref{fig:stat07_f1_calib}) confirma dos comportamientos adicionales: (a) la curva empírica \textbf{Top-$k$} asciende de \textbf{65.52\%} ($k=1$) a \textbf{77.24\%} ($k=2$), \textbf{81.38\%} ($k=3$), \textbf{87.59\%} ($k=5$) y \textbf{92.41\%} ($k=8\dots 10$); y (b) existe una saludable \textbf{calibración de confianza Softmax}: los aciertos promedian \textbf{67.18\%} de probabilidad frente a \textbf{38.13\%} en los errores, permitiendo establecer alertas de baja confianza en campo.
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{stat06_matriz_confusion_39x39_y_pares_criticos.png}{0.96\textwidth}{Matriz de confusión 39x39 sobre las 145 grabaciones de prueba (izquierda) y ranking de pares taxonómicos más confundidos (derecha).}
+    \caption{Análisis estadístico de errores multiclase en prueba: matriz de confusión $39\times 39$ y pares críticos.}
+    \label{fig:stat06_cm}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{stat07_f1_por_especie_calibracion_y_topk.png}{0.96\textwidth}{Gráfico ranqueado de F1-Score en las 39 especies, curva exacta de recuperación Top-k (k=1..10) frente al azar uniforme y diagramas de caja de calibración Softmax entre aciertos y errores.}
+    \caption{Desempeño taxonómico detallado, recuperación \textit{Top-k} y calibración de confianza Softmax.}
+    \label{fig:stat07_f1_calib}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{fig5_metricas_modelo.png}{0.95\textwidth}{Captura de pantalla de la pestaña «Modelo Supervisado (CNN)» en React con tarjetas KPI, curvas Loss/Accuracy, gráficos de Top-k/Calibración y Matriz de Confusión 39x39.}
+    \caption{Vista «Modelo Supervisado (CNN)» en la aplicación web React.}
+    \label{fig:metricas_modelo}
+\end{figure}
+
+% ==============================================================================
+% VI. INGENIERÍA DEL SISTEMA (FASE 2: MODELO NO SUPERVISADO)
+% ==============================================================================
+\section{Ingeniería del Sistema (Fase 2: Modelo No Supervisado)}
+
+\subsection{Reorganización Estilo Google Colab: Limpieza y Extracción}
+\noindent Uno de los objetivos centrales de la Segunda Entrega consistió en presentar el flujo completo de depuración, extracción espectral y modelado no supervisado de manera modular y visualmente seccionada como un cuaderno de Google Colab, facilitando su auditoría línea por línea durante la defensa. Los módulos \texttt{src/data/clean\_csv.py} (\texttt{\# \%\% [SECCIÓN 1..5]}), \texttt{src/data/extract\_spectrograms.py} (\texttt{\# \%\% [SECCIÓN 1..6]}), \texttt{src/unsupervised/features.py} (\texttt{\# \%\% [SECCIÓN 1..3]}) y \texttt{src/unsupervised/train\_clustering.py} (\texttt{\# \%\% [SECCIÓN 1..6]}) ejecutan tanto por consola como por celdas interactivas, respaldados por dos cuadernos pre-renderizados en \texttt{notebooks/}:
+\begin{itemize}[leftmargin=1.5cm]
+    \item \texttt{01\_Limpieza\_y\_Espectrogramas\_Paso\_a\_Paso.ipynb} (10 celdas, embudo visual, calidad \texttt{A}/\texttt{B}/\texttt{C}, espectrogramas de ejemplo y partición estratificada).
+    \item \texttt{02\_Modelo\_No\_Supervisado\_Clustering.ipynb} (10 celdas, varianza PCA, método del codo y silueta, comparativa de algoritmos y mapa 2D t-SNE).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{fig7_colab_limpieza_notebooks.png}{0.94\textwidth}{Captura de pantalla mostrando el cuaderno 01\_Limpieza\_y\_Espectrogramas\_Paso\_a\_Paso.ipynb (o las celdas \# \%\% [SECCIÓN ...]) con gráficos reales incrustados.}
+    \caption{Presentación modular estilo Google Colab del flujo de limpieza y extracción de espectrogramas.}
+    \label{fig:colab_notebooks}
+\end{figure}
+
+\subsection{Vectorización Bioacústica sin Etiquetas (\textit{Zero Label Leakage})}
+\noindent El módulo \texttt{src/unsupervised/features.py} lee únicamente las matrices de Mel en decibelios ($64 \times 173$) de las \textbf{968 grabaciones válidas} promediando sus ventanas por grabación sin acceder jamás a \texttt{especie}, \texttt{calidad} ni \texttt{tipo\_vocalizacion}. La matriz pura resultante $X \in \mathbb{R}^{968 \times 74}$ (\texttt{unsupervised\_features.csv}, cero valores nulos) se detalla en la Tabla~\ref{tab:features_unsupervised}.
+
+\begin{table}[H]
+    \centering
+    \caption{Componentes del vector de características bioacústicas sin etiquetas ($74$ dimensiones)}
+    \label{tab:features_unsupervised}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.8cm} >{\centering\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Grupo de Descriptores} & \textbf{Dim.} & \textbf{Significado Físico y Estadístico} \\
+        \midrule
+        Perfil Mel en 16 sub-bandas & \textbf{32} & Media y desviación energética desde graves ($\sim 300\text{ Hz}$) hasta agudos ($\sim 11\text{ kHz}$). \\
+        Estadísticos espectrales globales & \textbf{10} & Centroide espectral (kHz), ancho de banda (kHz), \textit{rolloff} 85\%, planitud (\textit{flatness}) y flujo espectral. \\
+        Timbre cepstral (MFCC y $\Delta$-MFCC) & \textbf{26} & Primeros 13 coeficientes MFCC medios y desviación estándar de su primera derivada temporal. \\
+        Dinámica energética y ritmo temporal & \textbf{6} & Energía dB media/desv., rango dinámico (dB), proporción de tramas activas, tasa silábica (Hz) y entropía temporal. \\
+        \midrule
+        \textbf{Total Matriz (\texttt{FEATURE\_COLUMNS})} & \textbf{74} & \textbf{968 grabaciones $\times$ 74 atributos numéricos puros}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Análisis Pre-Clustering: Colinealidad y Reducción Dimensional PCA}
+\noindent Previo al agrupamiento, el análisis estadístico de la matriz $968 \times 74$ reveló una marcada colinealidad interna (Figura~\ref{fig:stat08_pca_corr}): sub-bandas Mel adyacentes, el centroide espectral y el corte \textit{rolloff} 85\% presentan correlaciones positivas elevadas ($r > 0.70$), mientras los primeros MFCCs resumen gradientes globales redundantes con las bandas medias. Aplicar algoritmos euclidianos directamente en 74 dimensiones habría sobreponderado dichos bloques correlacionados. Tras aplicar estandarización Z (\texttt{StandardScaler}), el Análisis de Componentes Principales (PCA) comprimió el espacio imponiendo el criterio $\ge 85\%$ de varianza explicada, reteniendo \textbf{16 componentes principales con exactamente el 86.27\% de varianza acumulada} (PC1 = $22.91\%$, PC2 = $14.65\%$, PC3 = $9.66\%$, PC4 = $7.44\%$). Complementariamente se ajustó \textbf{t-SNE 2D} (\texttt{perplexity=30}, inicialización PCA) únicamente para exploración visual interactiva.
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{stat08_correlacion_74_descriptores_y_cargas_pca.png}{0.96\textwidth}{Matriz de correlación de Pearson entre descriptores representativos (izquierda), curva Scree/Varianza Acumulada PCA hasta 16 componentes = 86.27\% (arriba derecha) y cargas absolutas dominantes de PC1 (abajo derecha).}
+    \caption{Análisis empírico pre-clustering: colinealidad del espacio 74D, criterio PCA $\ge 85\%$ y pesos de PC1.}
+    \label{fig:stat08_pca_corr}
+\end{figure}
+
+\subsection{Experimentación Empírica: Barrido $K$, Sensibilidad HDBSCAN y Comparativa}
+\noindent Para fundamentar de manera empírica (mediante observación y prueba/error sistemática) la selección del modelo no supervisado óptimo sobre el subespacio PCA 16D, se ejecutaron tres experimentos complementarios (Figura~\ref{fig:stat09_exp}):
+\begin{enumerate}[leftmargin=1.8cm]
+    \item \textbf{Barrido sistemático de $K \in \{2,3,4,5,6,7,8,10,12,15,20,39\}$:} En la región interpretable de macro-gremios bioacústicos ($K \in [4,8]$), \textbf{$K^* = 4$} maximizó el Coeficiente de Silueta (\textbf{0.1365}) con Inercia \textbf{43{,}065.75}, Índice Davies-Bouldin \textbf{2.1105} y Calinski-Harabasz \textbf{139.75}.
+    \item \textbf{Rejilla de sensibilidad de HDBSCAN (subespacio $\times$ \texttt{min\_cluster\_size}):} En la configuración base PCA 16D (\texttt{min\_cluster\_size=12}, \texttt{min\_samples=5}), HDBSCAN marcó los 968 puntos como ruido (\texttt{-1}). Al probar variaciones controladas en rejilla (Figura~\ref{fig:stat09_exp}, abajo izquierda), disminuir \texttt{min\_cluster\_size} a 6 en PCA 16D aún deja \textbf{35.1\% de ruido} con solo 2 clústeres triviales; con $\text{mcs} \ge 15$ colapsa al \textbf{100\% de ruido}; e incluso comprimiendo drásticamente a PCA 4D ($\text{mcs}=12$) mantiene \textbf{54.4\% de ruido}. Únicamente sobre el mapa no métrico t-SNE 2D logra fragmentar sub-islas ($7$--$51$ grupos con $\sim 21\text{--}31\%$ de ruido), espacio inadecuado para asignar nuevas grabaciones en vivo. Esto demuestra empíricamente que las vocalizaciones de campo forman un \textbf{continuo topológico} sin valles de densidad vacíos en 16D.
+    \item \textbf{Dendrograma Jerárquico Aglomerativo Ward:} Muestra una bifurcación natural equilibrada al nivel de $K=4$ ramas principales, logrando mayor coherencia interna con K-Means (Silhouette $0.1365$ vs. $0.0857$ en Ward; Tabla~\ref{tab:algoritmos_comparativa}).
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{stat09_experimentacion_empirica_k_y_sensibilidad_hdbscan.png}{0.96\textwidth}{Curvas Codo/Calinski-Harabasz y Silueta/Davies-Bouldin en el barrido K=2..39, mapa de calor empírico de sensibilidad HDBSCAN (subespacios x min\_cluster\_size) y dendrograma jerárquico Ward.}
+    \caption{Experimentación empírica y prueba/error para selección de $K^* = 4$, sensibilidad de HDBSCAN y estructura Ward.}
+    \label{fig:stat09_exp}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Comparativa cuantitativa de algoritmos no supervisados en espacio PCA 16D}
+    \label{tab:algoritmos_comparativa}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{1.1cm} >{\centering\arraybackslash}p{1.0cm} >{\centering\arraybackslash}p{1.5cm} >{\centering\arraybackslash}p{1.3cm} >{\centering\arraybackslash}p{1.4cm} >{\centering\arraybackslash}p{1.3cm} >{\centering\arraybackslash}p{1.2cm}}
+        \toprule
+        \textbf{Algoritmo Evaluado} & \textbf{Clúst.} & \textbf{Ruido} & \textbf{Silhouette} ($\uparrow$) & \textbf{DB} ($\downarrow$) & \textbf{CH} ($\uparrow$) & \textbf{NMI Esp.} & \textbf{ARI Esp.} \\
+        \midrule
+        \textbf{K-Means ($K=4$, Principal)} & 4 & 0 & \textbf{0.1365} & \textbf{2.1105} & \textbf{139.75} & 0.1454 & 0.0229 \\
+        Jerárquico Ward ($K=4$) & 4 & 0 & 0.0857 & 2.6031 & 108.47 & 0.1512 & 0.0281 \\
+        HDBSCAN (\texttt{mcs=12, ms=5}) & 0 & 968 & --- & --- & --- & 0.0000 & 0.0000 \\
+        K-Means ($K=39$ especies) & 39 & 0 & 0.1012 & 1.7505 & 41.66 & 0.4105 & 0.0953 \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{4pt}
+    \begin{flushleft}
+        \footnotesize\textit{Nota.} NMI respecto a tipo de vocalización: $0.0385$ en K-Means ($K=4$), $0.0415$ en Ward ($K=4$) y $0.0822$ en K-Means ($K=39$).
+    \end{flushleft}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{fig8_terminal_unsupervised.png}{0.92\textwidth}{Captura de consola PowerShell ejecutando python -u -m src.unsupervised.train\_clustering mostrando métricas internas, NMI post-hoc y los 4 perfiles.}
+    \caption{Ejecución en consola de \texttt{src.unsupervised.train\_clustering}.}
+    \label{fig:terminal_unsupervised}
+\end{figure}
+
+\subsection{Perfiles Bioacústicos Descubiertos y Auditoría Cruzada Post-Hoc}
+\noindent La Figura~\ref{fig:stat10_proyecciones} contrasta las proyecciones PCA 2D y t-SNE 2D junto con el diagrama de Silueta individual de los 4 clústeres, mientras la Figura~\ref{fig:stat11_radar} y la Tabla~\ref{tab:morfotipos} caracterizan sus propiedades físicas diferenciadas: destaca de manera notable el \textbf{Clúster 3} ($n=140$, $14.46\%$) conformado por \textbf{silbidos tonales rápidos} de banda estrecha ($0.89\text{ kHz}$), bajísima planitud espectral ($0.1103$) y tasa silábica de $3.70\text{ Hz}$ (\textit{Taraba major}, \textit{Stigmatura budytoides}), contrastado frente a las emisiones agudas claras de alto rango dinámico del \textbf{Clúster 0} ($3.35\text{ kHz}$, $15.29\text{ dB}$, $60.3\%$ calidad \texttt{A}) y la diferenciación entre cantos pausados de sotobosque (\textbf{Clúster 1}) y registros con mayor componente ambiental (\textbf{Clúster 2}, 197 calidad \texttt{B} y 67 \texttt{C}).
+
+\begin{table}[H]
+    \centering
+    \caption{Caracterización bioacústica de los cuatro clústeres descubiertos por K-Means ($K = 4$)}
+    \label{tab:morfotipos}
+    \small
+    \begin{tabularx}{\textwidth}{>{\centering\arraybackslash}p{1.2cm} >{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}p{1.5cm} >{\centering\arraybackslash}p{1.4cm} >{\centering\arraybackslash}p{1.4cm} >{\centering\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Clúst.} & \textbf{Tamaño} & \textbf{Centr.} & \textbf{Ancho} & \textbf{Planit.} & \textbf{Tasa} & \textbf{Interpretación Física y Prototipos Cercanos} \\
+        \midrule
+        \textbf{0} & 184 (19.0\%) & \textbf{3.35 kHz} & 1.32 kHz & 0.2351 & 1.82 Hz & Registro agudo, alto rango dinámico (15.29 dB). Prototipos: \textit{T. aedon} (XC627063), \textit{P. rutila}, \textit{S. aurantiirostris}. \\
+        \textbf{1} & 309 (31.9\%) & \textbf{2.43 kHz} & 1.16 kHz & 0.2261 & 1.52 Hz & Registro medio-bajo pausado (202 cantos). Prototipos: \textit{H. leucophrys} (XC43899), \textit{X. guttatus}, \textit{T. hauxwelli}. \\
+        \textbf{2} & 335 (34.6\%) & 2.57 kHz & 1.31 kHz & 0.2308 & 2.31 Hz & Cadencia moderada, mayor ruido de campo (6.99 dB; 67 calidad C). Prototipos: \textit{S. zimmeri} (XC16300), \textit{P. molinae}. \\
+        \textbf{3} & 140 (14.5\%) & 2.60 kHz & \textbf{0.89 kHz} & \textbf{0.1103} & \textbf{3.70 Hz} & \textbf{Silbidos tonales de ritmo rápido} y banda estrecha (112 cantos). Prototipos: \textit{E. parvirostris} (XC63415), \textit{S. budytoides}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{stat10_proyeccion_comparativa_pca_tsne_algoritmos.png}{0.96\textwidth}{Comparativa 2x2 de proyecciones PCA (K-Means K=4), t-SNE (K-Means con prototipos anotados), t-SNE (Ward K=4) y diagrama de Silueta por muestra.}
+    \caption{Proyecciones dimensionales comparativas y cohesión individual de los cuatro clústeres.}
+    \label{fig:stat10_proyecciones}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{stat11_distribuciones_fisicas_y_radar_morfotipos.png}{0.96\textwidth}{Diagramas de caja físicos (centroide, planitud, tasa silábica, rango dinámico) y gráfico radar normalizado de los 4 morfotipos bioacústicos.}
+    \caption{Distribuciones estadísticas por descriptor físico y perfil radar de los morfotipos.}
+    \label{fig:stat11_radar}
+\end{figure}
+
+Finalmente, la \textbf{auditoría cruzada entre entregas} (Figura~\ref{fig:stat12_cruzada}) revela una convergencia coherente entre ambos paradigmas: al evaluar el rendimiento del modelo supervisado \texttt{BirdCNN2D} sobre las 145 grabaciones de prueba agrupadas según su clúster no supervisado, el \textbf{Clúster 2} (que agrupa sin etiquetas las grabaciones con menor relación señal-ruido y mayor proporción de calidad \texttt{C}) obtiene la exactitud más baja ($59.52\%$, confianza media $48.64\%$), mientras el \textbf{Clúster 1} alcanza $68.52\%$ de exactitud y el \textbf{Clúster 3} (silbidos tonales rápidos bien definidos) alcanza la mayor confianza promedio del modelo supervisado (\textbf{67.29\%} con $66.67\%$ de exactitud).
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{stat12_auditoria_cruzada_clusters_especies_calidad_cnn.png}{0.96\textwidth}{Auditoría cruzada: matriz de contingencia Top-15 especies vs. clústeres (NMI=0.1454), composición calidad A/B/C por clúster y exactitud de BirdCNN2D evaluada por morfotipo en prueba.}
+    \caption{Auditoría cruzada \textit{post-hoc}: morfotipos no supervisados frente a taxonomía, calidad y desempeño de \texttt{BirdCNN2D}.}
+    \label{fig:stat12_cruzada}
+\end{figure}
+
+% ==============================================================================
+% VII. INTEGRACIÓN FULL-STACK DUAL Y VALIDACIÓN TÉCNICA
+% ==============================================================================
+\section{Integración Full-Stack Dual y Validación Técnica}
+
+\subsection{Servicio Backend Local en FastAPI}
+\noindent El servicio \textit{backend} en \texttt{backend/main.py} y \texttt{backend/audio\_inference.py} carga de manera unificada tanto el modelo supervisado (\texttt{best\_bird\_cnn.pt}) como el \textit{pipeline} serializado no supervisado (\texttt{unsupervised\_clustering.joblib}), garantizando cero divergencia en el cálculo espectral y cepstral (Tabla~\ref{tab:endpoints_api}).
+
+\begin{table}[H]
+    \centering
+    \caption{Puntos de enlace (\textit{endpoints}) expuestos por la API REST local consolidada en FastAPI}
+    \label{tab:endpoints_api}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.8cm} >{\centering\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Ruta del Endpoint} & \textbf{Método} & \textbf{Función Principal} \\
+        \midrule
+        \texttt{/api/health} & \texttt{GET} & Estado del servidor, carga de modelo supervisado y no supervisado (\texttt{unsupervised\_loaded: true}). \\
+        \texttt{/api/dataset/summary} & \texttt{GET} & Estadísticas consolidadas y auditoría desde \texttt{dataset\_stats.json}. \\
+        \texttt{/api/dataset/samples} & \texttt{GET} & Listado paginado con filtros (\texttt{species}, \texttt{quality}, \texttt{split}, \texttt{search}). \\
+        \texttt{/api/audio/\{sample\_id\}} & \texttt{GET} & Reproducción segura en \textit{streaming} de grabaciones en \texttt{Audios/}. \\
+        \texttt{/api/predict} & \texttt{POST} & Inferencia dual en vivo: clasificación supervisada Top-$K$ y asignación de clúster PCA/K-Means. \\
+        \texttt{/api/predict/sample/\{id\}} & \texttt{POST} & Inferencia dual sobre muestra etiquetada con contraste frente a etiqueta real. \\
+        \texttt{/api/metrics/overview} & \texttt{GET} & Historial de entrenamiento, métricas de prueba y matriz de confusión $39\times 39$. \\
+        \texttt{/api/unsupervised/status} & \texttt{GET} & Estado activo del módulo No Supervisado (\texttt{implemented: true}, Entrega 2). \\
+        \texttt{/api/unsupervised/overview} & \texttt{GET} & Resumen PCA/K-Sweep/algoritmos, perfiles bioacústicos y 968 coordenadas 2D t-SNE/PCA. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Las pruebas automatizadas mediante \texttt{fastapi.testclient.TestClient} verificaron códigos HTTP \textbf{200} en todas las rutas, confirmando sobre muestras reales y carga de archivo la predicción simultánea de especie (ej. *Asthenes dorbignyi*, $84.87\%$) y su proyección física al clúster correspondiente (\texttt{Clúster 2}, centroide $1.44\text{ kHz}$, tasa silábica $4.25\text{ ev/s}$).
+
+\subsection{Interfaz Web Interactiva en React (JavaScript)}
+\noindent Manteniendo la estética académica en tonalidades verdes (modos claro y oscuro), la interfaz en \texttt{frontend/} compila limpiamente mediante Vite (`2{,}000` módulos transformados sin errores) e integra ambos modelos en cuatro pestañas:
+\begin{enumerate}[leftmargin=1.8cm]
+    \item \textbf{Identificar Ave:} Carga de audio o captura en vivo por micrófono (`.wav` PCM Web Audio API), espectrograma de Mel, gráfico Top-5 Softmax y la tarjeta en vivo \textbf{«Perfil Acústico No Supervisado (Segunda Entrega)»} (Figura~\ref{fig:identificar_ave}).
+    \item \textbf{Dataset:} Auditoría $1{,}000 \to 972$, KPIs y catálogo filtrable de las 39 especies (Figura~\ref{fig:explorador_dataset}).
+    \item \textbf{Modelo Supervisado (CNN):} Curvas Loss/Accuracy, calidad \texttt{A}/\texttt{B}/\texttt{C}, gráficos diagnósticos de \textbf{Ganancia Multi-Ventana / Top-$k$} y \textbf{Calibración de Confianza Softmax}, y matriz de confusión $39\times 39$ interactiva (Figura~\ref{fig:metricas_modelo}).
+    \item \textbf{Modelo No Supervisado (\texttt{UnsupervisedExplorer.jsx}):} Mapa acústico interactivo t-SNE/PCA con reproducción de audio al clic (Figura~\ref{fig:no_supervisado_mapa}), curvas de Codo/Silueta y PCA, tabla comparativa, gráficas post-entrenamiento de \textbf{Huella Física} y \textbf{Calidad A/B/C por Clúster}, y tarjetas de prototipos reproducibles (Figura~\ref{fig:no_supervisado_perfiles}).
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{fig6_identificar_ave.png}{0.95\textwidth}{Captura de la pestaña «Identificar Ave» mostrando espectrograma Mel, Top-5 supervisado y tarjeta de asignación no supervisada en tiempo real.}
+    \caption{Vista principal «Identificar Ave» con inferencia dual supervisada y no supervisada.}
+    \label{fig:identificar_ave}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{fig9_unsupervised_mapa_tsne.png}{0.95\textwidth}{Captura de la parte superior de la pestaña «Modelo No Supervisado» mostrando KPIs y el Mapa Acústico 2D t-SNE con reproductor de audio activo.}
+    \caption{Mapa interactivo t-SNE 2D y reproductor auditivo en la pestaña «Modelo No Supervisado».}
+    \label{fig:no_supervisado_mapa}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \imagenopcional{fig10_unsupervised_perfiles.png}{0.95\textwidth}{Captura de la parte inferior de «Modelo No Supervisado» con curvas Codo/Silueta, PCA, tabla comparativa, gráficas post-entrenamiento y tarjetas de prototipos.}
+    \caption{Paneles de diagnóstico, comparativa de algoritmos y perfiles bioacústicos en React.}
+    \label{fig:no_supervisado_perfiles}
+\end{figure}
+
+% ==============================================================================
+% VIII. CONCLUSIONES Y RECOMENDACIONES
+% ==============================================================================
+\section{Conclusiones}
+
+\subsection{Conclusiones de la Primera Entrega (Modelo Supervisado)}
+\begin{enumerate}[leftmargin=1.8cm]
+    \item \textbf{Viabilidad de la CNN 2D sobre espectrogramas de Mel:} El modelo supervisado \texttt{BirdCNN2D} implementado en PyTorch (248{,}911 parámetros) demostró una capacidad sólida de reconocimiento acústico sobre 39 especies de aves de Bolivia, alcanzando en el conjunto de prueba independiente (145 grabaciones) una exactitud del \textbf{65.52\%}, una exactitud \textbf{Top-3 del 81.38\%}, una exactitud \textbf{Top-5 del 87.59\%} (\textbf{92.41\% en Top-10}) y un \textbf{F1-score macro de 0.6332}, superando en más de \textbf{25.6 veces} la línea base aleatoria uniforme ($2.56\%$).
+    \item \textbf{Importancia de la depuración automatizada y portabilidad:} El módulo \texttt{src/data/clean\_csv.py} transformó de forma reproducible el manifiesto inicial de 1{,}000 registros en \texttt{dataset\_limpio.csv} con \textbf{972 registros válidos}, excluyendo las 27 filas indeterminadas (\textit{Mystery mystery}) y 1 archivo ausente (\texttt{XC1630.mp3}), validando cada audio en disco con \texttt{soundfile} y erradicando rutas absolutas dependientes de máquina mediante \texttt{pathlib}. Asimismo, el procesamiento en lote con aislamiento de excepciones detectó 4 archivos \texttt{.mp3} corruptos sin interrumpir la generación de \textbf{2{,}813 ventanas} de espectrogramas.
+    \item \textbf{Eficacia de la regularización, partición sin fuga de datos y calibración:} Separar entrenamiento, validación y prueba por identificador de grabación (\texttt{id}) antes de extraer ventanas de $4.0\text{ s}$ evitó estimaciones optimistas artificiales. La combinación de \texttt{WeightedRandomSampler}, \textit{SpecAugment}, \textit{Dropout}/\texttt{Dropout2d}, \texttt{BatchNorm}, decaimiento de pesos L2 y recorte de gradiente permitió sostener una convergencia estable hasta la época 28 ($\text{val\_accuracy} = 60.27\%$) sin sobreajuste severo, logrando además una clara separación de confianza Softmax entre aciertos (\textbf{67.18\%}) y errores (\textbf{38.13\%}).
+    \item \textbf{Impacto de la calidad ambiental y similitud taxonómica:} El análisis segmentado evidenció que las grabaciones de calidad \texttt{A} ($64.06\%$) y \texttt{B} ($70.59\%$) alcanzan el mejor rendimiento, mientras que las muestras de calidad \texttt{C} descienden a $46.15\%$ debido al ruido de fondo. Las confusiones residuales se concentraron principalmente entre especies con repertorios complejos o familias taxonómicamente afines, como \textit{Cantorchilus guarayanus} frente a \textit{Henicorhina leucophrys}.
+\end{enumerate}
+
+\subsection{Conclusiones de la Segunda Entrega (Modelo No Supervisado)}
+\begin{enumerate}[leftmargin=1.8cm]
+    \item \textbf{Descubrimiento genuino sin fuga de etiquetas:} A partir de 74 descriptores físicos puros ($968 \times 74$) sin acceso a taxonomía ni calidad, PCA comprimió el espacio a \textbf{16 componentes (86.27\% de varianza)} y descubrió \textbf{4 morfotipos bioacústicos interpretables}.
+    \item \textbf{Complementariedad científica entre paradigmas:} Mientras \texttt{BirdCNN2D} clasifica identidades taxonómicas finas, \textbf{K-Means ($K=4$)} separa regímenes acústicos transversales: destaca un gremio de \textbf{silbidos tonales rápidos} (Clúster 3, planitud 0.1103, 3.70 Hz), emisiones agudas de alto rango dinámico (Clúster 0, 3.35 kHz) y grabaciones de campo más ruidosas (Clúster 2), confirmado \textit{post-hoc} al registrar menor exactitud de la CNN dentro de dicho clúster (59.52\%).
+    \item \textbf{Validación empírica frente a densidad continua:} La rejilla de pruebas sobre HDBSCAN demostró por qué los algoritmos basados exclusivamente en densidad colapsan ante la conectividad continua en 16D (35.1\% a 100\% de ruido), validando a \textbf{K-Means} (Silueta 0.1365) frente a Ward (0.0857).
+    \item \textbf{Arquitectura modular, explicable e integrada:} El seccionamiento estilo Google Colab, los dos cuadernos Jupyter y el cliente web dual garantizan total reproducibilidad y claridad expositiva.
+\end{enumerate}
+
+\subsection{Recomendaciones y Trabajo Futuro}
+\begin{enumerate}[leftmargin=1.8cm]
+    \item Explorar \textit{autoencoders} convolucionales o representaciones latentes de la propia CNN como descriptor alternativo al vector manual de 74 dimensiones para elevar la compacidad en espacios no lineales.
+    \item Aplicar agrupamiento semi-supervisado sobre los 27 registros inicialmente descartados como \textit{Mystery mystery} para asistir la identificación taxonómica de nuevas capturas sin etiqueta.
+    \item Evaluar proyecciones \textbf{UMAP} en entornos Linux/Docker con compilación nativa para contrastar su topología local frente a PCA 16D + t-SNE.
+\end{enumerate}
+
+% ==============================================================================
+% IX. REFERENCIAS BIBLIOGRÁFICAS (FORMATO APA 7MA EDICIÓN)
+% ==============================================================================
+\newpage
+\section{Referencias}
+
+\begin{apa_refs}
+    \item Campello, R. J. G. B., Moulavi, D., \& Sander, J. (2013). Density-based clustering based on hierarchical density estimates. En \textit{Advances in Knowledge Discovery and Data Mining} (pp. 160--172). Springer. \url{https://doi.org/10.1007/978-3-642-37456-2_14}
+
+    \item Geier, M., \& de Castro Lopo, E. (2024). \textit{SoundFile \& libsndfile: Audio file I/O library for Python}. \url{https://python-soundfile.readthedocs.io/}
+
+    \item Hubel, D. H., \& Wiesel, T. N. (1962). Receptive fields, binocular interaction and functional architecture in the cat's visual cortex. \textit{The Journal of Physiology}, \textit{160}(1), 106--154. \url{https://doi.org/10.1113/jphysiol.1962.sp006837}
+
+    \item Jolliffe, I. T., \& Cadima, J. (2016). Principal component analysis: A review and recent developments. \textit{Philosophical Transactions of the Royal Society A}, \textit{374}(2065), 20150202. \url{https://doi.org/10.1098/rsta.2015.0202}
+
+    \item LeCun, Y., Bengio, Y., \& Hinton, G. (2015). Deep learning. \textit{Nature}, \textit{521}(7553), 436--444. \url{https://doi.org/10.1038/nature14539}
+
+    \item MacQueen, J. (1967). Some methods for classification and analysis of multivariate observations. En \textit{Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability} (Vol. 1, pp. 281--297).
+
+    \item Park, D. S., Chan, W., Zhang, Y., Chiu, C. C., Zoph, B., Cubuk, E. D., \& Le, Q. V. (2019). SpecAugment: A simple data augmentation method for automatic speech recognition. En \textit{Proceedings of Interspeech 2019} (pp. 2613--2617). International Speech Communication Association. \url{https://doi.org/10.21437/Interspeech.2019-2680}
+
+    \item Paszke, A., Gross, S., Massa, F., Lerer, A., Bradbury, J., Chanan, G., Killeen, T., Lin, Z., Gimelshein, N., Antiga, L., Desmaison, A., Köpf, A., Yang, E., DeVito, Z., Raison, M., Tejani, A., Chilamkurthy, S., Steiner, B., Fang, L., ... Chintala, S. (2019). PyTorch: An Imperative Style, high-performance deep learning library. En H. Wallach, H. Larochelle, A. Beygelzimer, F. d'Alché-Buc, E. Fox, \& R. Garnett (Eds.), \textit{Advances in Neural Information Processing Systems} (Vol. 32, pp. 8024--8035). Curran Associates.
+
+    \item Rodríguez Bilbao, E. P. (2025a). \textit{Aprendizaje supervisado: Deep learning} [Presentación de asignatura Machine Learning]. Carrera de Ingeniería de Sistemas, Universidad Mayor de San Simón.
+
+    \item Rodríguez Bilbao, E. P. (2025b). \textit{Práctica del Segundo Parcial — Planteamiento de investigación y lineamientos de evaluación} [Documento de práctica académica]. Carrera de Ingeniería de Sistemas, Universidad Mayor de San Simón.
+
+    \item Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. \textit{Journal of Computational and Applied Mathematics}, \textit{20}, 53--65. \url{https://doi.org/10.1016/0377-0427(87)90125-7}
+
+    \item Stevens, S. S., Volkmann, J., \& Newman, E. B. (1937). A scale for the measurement of the psychological magnitude pitch. \textit{The Journal of the Acoustical Society of America}, \textit{8}(3), 185--190. \url{https://doi.org/10.1121/1.1915893}
+
+    \item Stowell, D. (2022). Computational bioacoustics with deep learning: A review and roadmap. \textit{PeerJ}, \textit{10}, e13152. \url{https://doi.org/10.7717/peerj.13152}
+
+    \item van der Maaten, L., \& Hinton, G. (2008). Visualizing data using t-SNE. \textit{Journal of Machine Learning Research}, \textit{9}, 2579--2605.
+
+    \item Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., ... van Mulbregt, P. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. \textit{Nature Methods}, \textit{17}(3), 261--272. \url{https://doi.org/10.1038/s41592-019-0686-2}
+
+    \item Xeno-canto Foundation. (2026). \textit{Xeno-canto: Sharing wildlife sounds from around the world (Bolivia avian recordings subset)}. \url{https://xeno-canto.org/}
+\end{apa_refs}
+
+% ==============================================================================
+% ANEXO: GUÍA DE PRESENTACIÓN Y DEFENSA (SEGUNDA ENTREGA)
+% ==============================================================================
+\newpage
+\section*{Anexo: Guía de Presentación y Defensa (Segunda Entrega)}
+\addcontentsline{toc}{section}{Anexo: Guía de Presentación y Defensa (Segunda Entrega)}
+\noindent Este apartado sistematiza la logística recomendada de 10 a 12 minutos orientada a auditar y demostrar en vivo el sistema consolidado dual ante el tribunal evaluador.
+
+\subsection*{1. Estructura y Distribución del Tiempo (10--12 minutos)}
+\begin{table}[H]
+    \centering
+    \caption{Cronograma recomendado de exposición y demostración en vivo}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.4cm}}
+        \toprule
+        \textbf{Bloque (Tiempo)} & \textbf{Enfoque Principal} & \textbf{Material de Apoyo en Vivo} \\
+        \midrule
+        Contexto y Objetivos (1.5 min) & Recordar Entrega 1 (\texttt{BirdCNN2D}, 65.52\%, Top-5 87.59\%) y fundamentar el porqué del Aprendizaje No Supervisado sin etiquetas. & Diapositiva general y objetivos. \\
+        Limpieza Estilo Colab (3.0 min) & Recorrer \texttt{\# \%\% [SECCIÓN 1..5]} de \texttt{clean\_csv.py} y el embudo $1{,}000 \to 972 \to 968$ (2{,}813 ventanas Mel). & Notebook \texttt{01\_Limpieza\_y\_Espectrogramas}. \\
+        PCA y Experimentación $K^*$ (2.5 min) & Vector de 74 rasgos sin etiquetas, PCA 16D (86.27\%), contraste de Codo/Silueta ($K=4$, $0.1365$) frente a sensibilidad HDBSCAN. & Notebook \texttt{02\_Modelo\_No\_Supervisado} y gráficas diagnósticas. \\
+        Demo Bioacústica Web (3.5 min) & Navegar el Mapa t-SNE 2D, reproducir Clúster 3 (trino $3.70\text{ Hz}$) vs Clúster 0 ($3.35\text{ kHz}$) y probar inferencia dual en «Identificar Ave». & Aplicación React en \texttt{localhost:5173}. \\
+        Conclusiones y Q\&A (1.5 min) & Contrastar 39 especies taxonómicas (Supervisado) vs 4 morfotipos físicos (No Supervisado) y responder preguntas. & Auditoría cruzada y conclusiones. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection*{2. Preguntas Técnicas Anticipadas del Tribunal}
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{¿Por qué eligieron $K = 4$ clústeres si existen 39 especies?} Porque en aprendizaje no supervisado los datos se agrupan por similitud física de la señal (frecuencia, ancho de banda, tonalidad y ritmo) y no por taxonomía. $K=4$ maximiza el Coeficiente de Silueta dentro del rango interpretable de macro-gremios, mientras que \texttt{K-Means (K=39)} se reporta explícitamente como comparativa ($\text{NMI}=0.4105$) evidenciando que la identificación por especie requiere la CNN supervisada.
+    \item \textbf{¿Cómo garantizan que el modelo no supervisado no utilizó la etiqueta de especie?} En \texttt{src/unsupervised/features.py} la matriz de entrada se construye exclusivamente con las 74 columnas numéricas de \texttt{FEATURE\_COLUMNS} derivadas del espectrograma Mel. \texttt{StandardScaler}, \texttt{PCA}, \texttt{TSNE}, \texttt{KMeans}, \texttt{Ward} y \texttt{HDBSCAN} nunca reciben \texttt{especie}, \texttt{calidad} ni \texttt{tipo\_vocalizacion}; dichas columnas solo se cruzan \textit{post-hoc}.
+    \item \textbf{¿Por qué HDBSCAN reportó 0 clústeres en la configuración base si es un método moderno?} Porque las grabaciones de campo reales conforman un continuo topológico en 16 dimensiones sin vacíos absolutos de densidad. La experimentación sistemática de sensibilidad ($\text{mcs}=6\dots 20$ en PCA 16D/6D/4D) demostró porcentajes de ruido entre 35.1\% y 100\%, validando empíricamente la elección de algoritmos particionales como K-Means.
+\end{itemize}
+
+\end{document}

@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import joblib
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -22,6 +23,7 @@ from src.config import (
     FMAX,
     FMIN,
     SAMPLE_RATE,
+    UNSUPERVISED_MODEL_PATH,
 )
 from src.data.extract_spectrograms import (
     compute_mel_spectrogram_db,
@@ -30,6 +32,7 @@ from src.data.extract_spectrograms import (
 )
 from src.model.cnn2d import BirdCNN2D
 from src.model.dataset import normalize_spectrogram
+from src.unsupervised.features import FEATURE_COLUMNS, extract_recording_feature_vector
 
 
 def build_waveform_preview(y: np.ndarray, num_points: int = 120) -> list[float]:
@@ -99,19 +102,27 @@ class BirdAudioInferenceEngine:
         self,
         model_path: Path = BEST_MODEL_PATH,
         class_mapping_path: Path = CLASS_MAPPING_PATH,
+        unsupervised_model_path: Path = UNSUPERVISED_MODEL_PATH,
     ) -> None:
         self.model_path = model_path
         self.class_mapping_path = class_mapping_path
+        self.unsupervised_model_path = unsupervised_model_path
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.model: BirdCNN2D | None = None
         self.classes: list[str] = []
         self.model_config: dict[str, Any] = {}
         self.best_epoch: int | None = None
         self.best_val_acc: float | None = None
+        self.unsupervised_bundle: dict[str, Any] | None = None
         self.load()
 
     def load(self) -> None:
-        """Carga pesos y mapeo de clases si el checkpoint ya existe en disco."""
+        """Carga pesos supervisados y el modelo de clustering no supervisado si existen."""
+        if self.unsupervised_model_path.exists():
+            self.unsupervised_bundle = joblib.load(self.unsupervised_model_path)
+        else:
+            self.unsupervised_bundle = None
+
         if not self.model_path.exists():
             self.model = None
             return
@@ -141,6 +152,41 @@ class BirdAudioInferenceEngine:
     @property
     def is_ready(self) -> bool:
         return self.model is not None and len(self.classes) > 0
+
+    @property
+    def is_unsupervised_ready(self) -> bool:
+        return self.unsupervised_bundle is not None
+
+    def predict_unsupervised(self, specs_db: list[np.ndarray]) -> dict[str, Any] | None:
+        """Asigna un perfil acústico (clúster K-Means) sin usar etiquetas."""
+        if self.unsupervised_bundle is None:
+            return None
+
+        vec, _ = extract_recording_feature_vector(specs_db)
+        x_scaled = self.unsupervised_bundle["scaler"].transform(
+            vec.reshape(1, -1).astype(np.float64)
+        )
+        x_pca = self.unsupervised_bundle["pca"].transform(x_scaled)
+        kmeans = self.unsupervised_bundle["kmeans"]
+        cluster_id = int(kmeans.predict(x_pca)[0])
+        centroid = kmeans.cluster_centers_[cluster_id]
+        distance = float(np.linalg.norm(x_pca[0] - centroid))
+        labels_map = self.unsupervised_bundle.get("cluster_labels_map", {})
+
+        idx_centroid = FEATURE_COLUMNS.index("centroid_khz_mean")
+        idx_bw = FEATURE_COLUMNS.index("bandwidth_khz_mean")
+        idx_syl = FEATURE_COLUMNS.index("syllable_rate_hz")
+
+        return {
+            "cluster_id": cluster_id,
+            "cluster_label": str(labels_map.get(cluster_id, f"Clúster {cluster_id}")),
+            "distance_to_centroid": round(distance, 4),
+            "pc1": round(float(x_pca[0, 0]), 4),
+            "pc2": round(float(x_pca[0, 1]), 4),
+            "centroid_khz": round(float(vec[idx_centroid]), 2),
+            "bandwidth_khz": round(float(vec[idx_bw]), 2),
+            "syllable_rate_hz": round(float(vec[idx_syl]), 2),
+        }
 
     def _predict_standardized_audio(
         self,
@@ -193,6 +239,7 @@ class BirdAudioInferenceEngine:
             "predicted_species": top_predictions[0]["species"],
             "confidence": top_predictions[0]["probability"],
             "top_k": top_predictions,
+            "unsupervised": self.predict_unsupervised(specs_db),
             "audio_info": {
                 "filename": filename,
                 "duration_sec": audio_meta["duration_sec"],

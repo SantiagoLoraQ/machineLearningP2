@@ -10,15 +10,22 @@ frontend/dist/
 # Audios locales pesados (1.51 GB; distribuir aparte)
 Audios/
 
-# Artefactos binarios pesados regenerables (se conserva best_bird_cnn.pt)
+# Artefactos binarios pesados regenerables (se conservan los modelos entrenados)
 data/spectrograms/*.npy
 artifacts/models/*.pt
 !artifacts/models/best_bird_cnn.pt
 artifacts/models/*.pth
+!artifacts/models/unsupervised_clustering.joblib
 
-# Sistema y editores
+# Sistema, editores y temporales LaTeX
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
 *.log
+*.aux
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz

@@ -1,9 +1,8 @@
-"""Extracción en lote de espectrogramas de Mel en dB y partición estratificada.
+"""Extracción en lote de espectrogramas de Mel en dB (estilo celdas Colab).
 
-Divide las grabaciones limpias de forma estratificada por especie (70% train,
-15% val, 15% test) evitando fuga de datos entre ventanas de un mismo audio,
-estandariza las señales a 22,050 Hz mono, selecciona hasta 3 ventanas de 4 s
-con mayor energía acústica y guarda espectrogramas Mel en float16 (.npy).
+Organiza en secciones claras la lectura/estandarización a 22,050 Hz mono, la
+selección energética de ventanas de 4.0 s, el cálculo STFT + banco Mel (64x173),
+la partición estratificada sin fuga de datos y el procesamiento en lote robusto.
 
 Uso:
     python -m src.data.extract_spectrograms
@@ -11,6 +10,8 @@ Uso:
 
 from __future__ import annotations
 
+# %% [SECCIÓN 1] Importaciones e hiperparámetros acústicos desde src.config
+# Centraliza las constantes para garantizar cero divergencia entre entrenamiento e inferencia.
 import io
 import json
 import math
@@ -54,8 +55,10 @@ from src.config import (
 )
 
 
+# %% [SECCIÓN 2] Lectura de audio y estandarización a 22,050 Hz mono
+# Decodifica .mp3/.wav de forma nativa con soundfile, remuestrea y normaliza amplitud.
 def _resample_audio(y: np.ndarray, orig_sr: int, target_sr: int) -> np.ndarray:
-    """Remuestrea de forma determinística usando resample_poly."""
+    """Remuestrea de forma determinística mediante filtro polifásico."""
     if orig_sr == target_sr:
         return y.astype(np.float32, copy=False)
     frac = Fraction(target_sr, orig_sr).limit_denominator(256)
@@ -66,21 +69,23 @@ def _resample_audio(y: np.ndarray, orig_sr: int, target_sr: int) -> np.ndarray:
 def _read_audio_source(
     source: Path | bytes, max_seconds: float = MAX_LOAD_SECONDS
 ) -> tuple[np.ndarray, int, float]:
-    """Lee un archivo de audio desde disco o bytes y devuelve (mono, orig_sr, real_duration)."""
+    """Lee un archivo de audio desde disco o bytes y devuelve (mono, sr, duración real)."""
     if isinstance(source, (bytes, bytearray)):
-        bio_info = io.BytesIO(source)
-        info = sf.info(bio_info)
+        info = sf.info(io.BytesIO(source))
         orig_sr = int(info.samplerate)
         real_duration = float(info.duration)
         max_frames = int(orig_sr * max_seconds) if max_seconds > 0 else -1
-        bio_read = io.BytesIO(source)
-        y, read_sr = sf.read(bio_read, frames=max_frames, dtype="float32", always_2d=True)
+        y, read_sr = sf.read(
+            io.BytesIO(source), frames=max_frames, dtype="float32", always_2d=True
+        )
     else:
         info = sf.info(str(source))
         orig_sr = int(info.samplerate)
         real_duration = float(info.duration)
         max_frames = int(orig_sr * max_seconds) if max_seconds > 0 else -1
-        y, read_sr = sf.read(str(source), frames=max_frames, dtype="float32", always_2d=True)
+        y, read_sr = sf.read(
+            str(source), frames=max_frames, dtype="float32", always_2d=True
+        )
 
     if y.size == 0:
         raise ValueError("Señal de audio vacía")
@@ -94,11 +99,11 @@ def load_and_standardize_audio(
     max_seconds: float = MAX_LOAD_SECONDS,
     target_sr: int = SAMPLE_RATE,
 ) -> tuple[np.ndarray, dict[str, Any]]:
-    """Carga, convierte a mono, remuestrea a 22,050 Hz, centra y normaliza amplitud."""
+    """Convierte a mono, remuestrea a 22,050 Hz, elimina offset DC y normaliza pico."""
     mono, orig_sr, real_duration = _read_audio_source(source, max_seconds=max_seconds)
     y = _resample_audio(mono, orig_sr=orig_sr, target_sr=target_sr)
 
-    # Eliminar offset DC y normalizar pico
+    # Centrado en cero (DC) y normalización por amplitud máxima
     y = y - float(np.mean(y))
     peak = float(np.max(np.abs(y)))
     if peak > 1e-8:
@@ -115,6 +120,8 @@ def load_and_standardize_audio(
     return y.astype(np.float32, copy=False), meta
 
 
+# %% [SECCIÓN 3] Pre-énfasis y selección energética de ventanas de 4.0 segundos
+# Prioriza segmentos con canto activo y evita silencios prolongados o viento grave.
 def select_energetic_windows(
     y: np.ndarray,
     sr: int = SAMPLE_RATE,
@@ -122,11 +129,12 @@ def select_energetic_windows(
     max_windows: int = WINDOWS_PER_CLIP,
     hop_sec: float = WINDOW_HOP_SEC,
 ) -> list[np.ndarray]:
-    """Selecciona hasta max_windows segmentos de 4s con mayor energía vocal."""
+    """Selecciona hasta max_windows segmentos de 4 s con mayor energía RMS vocal."""
     n = len(y)
     if n == 0:
         raise ValueError("No hay muestras para extraer ventanas")
 
+    # Si dura menos de 4 s se repite cíclicamente hasta completar 88,200 muestras
     if n < clip_samples:
         repeats = int(math.ceil(clip_samples / n))
         padded = np.tile(y, repeats)[:clip_samples]
@@ -141,20 +149,19 @@ def select_energetic_windows(
     if starts[-1] != last_start:
         starts.append(last_start)
 
-    # Pre-énfasis para atenuar ruido grave (viento/manejo) al medir energía de aves
+    # Filtro de pre-énfasis para atenuar ruido de baja frecuencia al puntuar energía
     y_pe = np.empty_like(y)
     y_pe[0] = y[0]
     y_pe[1:] = y[1:] - 0.95 * y[:-1]
 
-    scored: list[tuple[float, int]] = []
-    for st in starts:
-        seg = y_pe[st : st + clip_samples]
-        rms = float(np.sqrt(np.mean(seg * seg)))
-        scored.append((rms, st))
-
+    scored = [
+        (float(np.sqrt(np.mean(y_pe[st : st + clip_samples] ** 2))), st)
+        for st in starts
+    ]
     scored.sort(key=lambda item: item[0], reverse=True)
 
-    min_sep = clip_samples // 2  # máximo 50% de solapamiento entre ventanas seleccionadas
+    # Tomar hasta 3 ventanas evitando solapamiento mayor al 50%
+    min_sep = clip_samples // 2
     chosen_starts: list[int] = []
     for _, st in scored:
         if all(abs(st - prev) >= min_sep for prev in chosen_starts):
@@ -166,6 +173,8 @@ def select_energetic_windows(
     return [y[st : st + clip_samples].astype(np.float32, copy=False) for st in chosen_starts]
 
 
+# %% [SECCIÓN 4] Transformada STFT, banco de filtros Mel y escala en decibelios (64x173)
+# Proyecta la señal 1D a una matriz tiempo-frecuencia entre 300 Hz y 11,025 Hz.
 @lru_cache(maxsize=8)
 def build_mel_filterbank(
     sr: int = SAMPLE_RATE,
@@ -202,7 +211,7 @@ def compute_mel_spectrogram_db(
     fmax: int = FMAX,
     target_frames: int = SPEC_FRAMES,
 ) -> np.ndarray:
-    """Calcula el espectrograma de Mel en dB con forma fija (64, 173) vía SciPy STFT."""
+    """Calcula el espectrograma de Mel en dB [-80, 0] con forma fija (64, 173)."""
     _, _, zxx = stft(
         y_win,
         fs=sr,
@@ -232,6 +241,8 @@ def compute_mel_spectrogram_db(
     return mel_db.astype(np.float32, copy=False)
 
 
+# %% [SECCIÓN 5] Partición estratificada por grabación (70% train / 15% val / 15% test)
+# Separa por identificador de grabación antes de extraer ventanas para evitar fuga de datos.
 def create_stratified_splits(
     df: pd.DataFrame,
     train_ratio: float = TRAIN_RATIO,
@@ -242,7 +253,7 @@ def create_stratified_splits(
     """Divide grabaciones de forma estratificada en train/val/test sin fuga de datos."""
     assert abs((train_ratio + val_ratio + test_ratio) - 1.0) < 1e-6
 
-    train_idx, temp_idx = train_test_split(
+    _, temp_idx = train_test_split(
         df.index.to_numpy(),
         test_size=(val_ratio + test_ratio),
         stratify=df["especie"],
@@ -264,6 +275,8 @@ def create_stratified_splits(
     return out
 
 
+# %% [SECCIÓN 6] Procesamiento en lote con tolerancia a fallos y generación de índice
+# Procesa todas las grabaciones limpias guardando .npy (float16) y aislando corruptos.
 def extract_all_spectrograms(
     clean_csv_path: Path = CLEAN_CSV_PATH,
     splits_csv_path: Path = SPLITS_CSV_PATH,
@@ -282,7 +295,7 @@ def extract_all_spectrograms(
     df_splits = create_stratified_splits(df)
     df_splits.to_csv(splits_csv_path, index=False, encoding="utf-8")
 
-    # Limpiar archivos .npy huérfanos previos para mantener sincronía exacta
+    # Limpiar archivos .npy previos para mantener sincronía exacta con dataset_limpio.csv
     for old_npy in spec_dir.glob("*.npy"):
         old_npy.unlink()
 
@@ -346,12 +359,15 @@ def extract_all_spectrograms(
 
 def main() -> None:
     index_df, errors = extract_all_spectrograms()
-    print("=== Extracción en lote de espectrogramas de Mel ===")
-    print(f"Particiones guardadas en: {to_project_relative_posix(SPLITS_CSV_PATH)}")
-    print(f"Ventanas extraídas: {len(index_df)} ({index_df['id'].nunique()} grabaciones)")
-    print("Ventanas por split:", index_df["split"].value_counts().to_dict())
-    print(f"Errores registrados: {len(errors)}")
-    print(f"Índice: {to_project_relative_posix(SPEC_INDEX_PATH)}")
+    print("=" * 62)
+    print("  SECCION DE EXTRACCION EN LOTE DE ESPECTROGRAMAS MEL")
+    print("=" * 62)
+    print(f"  Particiones      : {to_project_relative_posix(SPLITS_CSV_PATH)}")
+    print(f"  Ventanas (64x173): {len(index_df)} ({index_df['id'].nunique()} grabaciones)")
+    print("  Ventanas/split   :", index_df["split"].value_counts().to_dict())
+    print(f"  Errores aislados : {len(errors)} (ver {to_project_relative_posix(SPEC_ERRORS_PATH)})")
+    print(f"  Indice generado  : {to_project_relative_posix(SPEC_INDEX_PATH)}")
+    print("=" * 62)
 
 
 if __name__ == "__main__":

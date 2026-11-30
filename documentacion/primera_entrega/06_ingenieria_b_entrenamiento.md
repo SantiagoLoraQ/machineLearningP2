@@ -1,4 +1,4 @@
-# V. Ingeniería — (b) Entrenamiento y Ejecución del Modelo
+﻿# V. Ingeniería — (b) Entrenamiento y Ejecución del Modelo
 
 ## 1. Arquitectura de la Red Neuronal Convolucional (`BirdCNN2D`)
 

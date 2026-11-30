@@ -1,0 +1,571 @@
+{
+  "generated_at": "2026-11-30T05:49:32.111977+00:00",
+  "total_recordings": 968,
+  "num_features": 74,
+  "n_pca_components": 16,
+  "pca_cumulative_variance_pct": 86.27,
+  "optimal_k": 4,
+  "primary_algorithm": "K-Means (K = 4)",
+  "primary_metrics": {
+    "silhouette": 0.1365,
+    "davies_bouldin": 2.1105,
+    "calinski_harabasz": 139.75,
+    "nmi_species": 0.1454,
+    "ari_species": 0.0229,
+    "nmi_vocalization": 0.0385
+  },
+  "pca_variance_curve": [
+    {
+      "component": "PC1",
+      "component_idx": 1,
+      "explained_pct": 22.91,
+      "cumulative_pct": 22.91
+    },
+    {
+      "component": "PC2",
+      "component_idx": 2,
+      "explained_pct": 14.65,
+      "cumulative_pct": 37.56
+    },
+    {
+      "component": "PC3",
+      "component_idx": 3,
+      "explained_pct": 9.66,
+      "cumulative_pct": 47.22
+    },
+    {
+      "component": "PC4",
+      "component_idx": 4,
+      "explained_pct": 7.44,
+      "cumulative_pct": 54.66
+    },
+    {
+      "component": "PC5",
+      "component_idx": 5,
+      "explained_pct": 4.92,
+      "cumulative_pct": 59.58
+    },
+    {
+      "component": "PC6",
+      "component_idx": 6,
+      "explained_pct": 4.45,
+      "cumulative_pct": 64.04
+    },
+    {
+      "component": "PC7",
+      "component_idx": 7,
+      "explained_pct": 3.1,
+      "cumulative_pct": 67.14
+    },
+    {
+      "component": "PC8",
+      "component_idx": 8,
+      "explained_pct": 3.06,
+      "cumulative_pct": 70.2
+    },
+    {
+      "component": "PC9",
+      "component_idx": 9,
+      "explained_pct": 2.85,
+      "cumulative_pct": 73.05
+    },
+    {
+      "component": "PC10",
+      "component_idx": 10,
+      "explained_pct": 2.56,
+      "cumulative_pct": 75.61
+    },
+    {
+      "component": "PC11",
+      "component_idx": 11,
+      "explained_pct": 2.2,
+      "cumulative_pct": 77.8
+    },
+    {
+      "component": "PC12",
+      "component_idx": 12,
+      "explained_pct": 2.02,
+      "cumulative_pct": 79.82
+    },
+    {
+      "component": "PC13",
+      "component_idx": 13,
+      "explained_pct": 1.81,
+      "cumulative_pct": 81.63
+    },
+    {
+      "component": "PC14",
+      "component_idx": 14,
+      "explained_pct": 1.65,
+      "cumulative_pct": 83.29
+    },
+    {
+      "component": "PC15",
+      "component_idx": 15,
+      "explained_pct": 1.55,
+      "cumulative_pct": 84.84
+    }
+  ],
+  "k_sweep": [
+    {
+      "k": 2,
+      "inertia": 51419.64,
+      "silhouette": 0.1551,
+      "davies_bouldin": 2.1335,
+      "calinski_harabasz": 194.92
+    },
+    {
+      "k": 3,
+      "inertia": 45710.31,
+      "silhouette": 0.1395,
+      "davies_bouldin": 2.0314,
+      "calinski_harabasz": 169.79
+    },
+    {
+      "k": 4,
+      "inertia": 43065.75,
+      "silhouette": 0.1365,
+      "davies_bouldin": 2.1105,
+      "calinski_harabasz": 139.75
+    },
+    {
+      "k": 5,
+      "inertia": 41033.88,
+      "silhouette": 0.1057,
+      "davies_bouldin": 2.1979,
+      "calinski_harabasz": 121.81
+    },
+    {
+      "k": 6,
+      "inertia": 39344.17,
+      "silhouette": 0.0952,
+      "davies_bouldin": 2.23,
+      "calinski_harabasz": 109.79
+    },
+    {
+      "k": 7,
+      "inertia": 37713.04,
+      "silhouette": 0.1129,
+      "davies_bouldin": 2.0753,
+      "calinski_harabasz": 102.28
+    },
+    {
+      "k": 8,
+      "inertia": 36365.21,
+      "silhouette": 0.1064,
+      "davies_bouldin": 1.9968,
+      "calinski_harabasz": 95.9
+    },
+    {
+      "k": 10,
+      "inertia": 34343.27,
+      "silhouette": 0.1068,
+      "davies_bouldin": 2.0433,
+      "calinski_harabasz": 85.09
+    },
+    {
+      "k": 12,
+      "inertia": 32572.54,
+      "silhouette": 0.1071,
+      "davies_bouldin": 1.9194,
+      "calinski_harabasz": 77.97
+    },
+    {
+      "k": 15,
+      "inertia": 30606.83,
+      "silhouette": 0.0954,
+      "davies_bouldin": 1.872,
+      "calinski_harabasz": 69.36
+    },
+    {
+      "k": 20,
+      "inertia": 28060.32,
+      "silhouette": 0.1006,
+      "davies_bouldin": 1.8512,
+      "calinski_harabasz": 59.98
+    },
+    {
+      "k": 39,
+      "inertia": 22853.97,
+      "silhouette": 0.1012,
+      "davies_bouldin": 1.7505,
+      "calinski_harabasz": 41.66
+    }
+  ],
+  "algorithm_comparison": [
+    {
+      "id": "kmeans_opt",
+      "name": "K-Means (K = 4)",
+      "family": "Particional (Centroides)",
+      "clusters_found": 4,
+      "noise_points": 0,
+      "silhouette": 0.1365,
+      "davies_bouldin": 2.1105,
+      "calinski_harabasz": 139.75,
+      "nmi_species": 0.1454,
+      "ari_species": 0.0229,
+      "homogeneity_species": 0.0991,
+      "completeness_species": 0.2733,
+      "nmi_vocalization": 0.0385,
+      "is_primary": true
+    },
+    {
+      "id": "ward_opt",
+      "name": "Jerárquico Ward (K = 4)",
+      "family": "Aglomerativo Jerárquico",
+      "clusters_found": 4,
+      "noise_points": 0,
+      "silhouette": 0.0857,
+      "davies_bouldin": 2.6031,
+      "calinski_harabasz": 108.47,
+      "nmi_species": 0.1512,
+      "ari_species": 0.0281,
+      "homogeneity_species": 0.1041,
+      "completeness_species": 0.2758,
+      "nmi_vocalization": 0.0415,
+      "is_primary": false
+    },
+    {
+      "id": "hdbscan",
+      "name": "HDBSCAN (Basado en Densidad)",
+      "family": "Densidad Automática",
+      "clusters_found": 0,
+      "noise_points": 968,
+      "silhouette": null,
+      "davies_bouldin": null,
+      "calinski_harabasz": null,
+      "nmi_species": 0.0,
+      "ari_species": 0.0,
+      "homogeneity_species": 0.0,
+      "completeness_species": 1.0,
+      "nmi_vocalization": 0.0,
+      "is_primary": false
+    },
+    {
+      "id": "kmeans_39",
+      "name": "K-Means (K = 39 especies)",
+      "family": "Comparativa Taxonómica",
+      "clusters_found": 39,
+      "noise_points": 0,
+      "silhouette": 0.1012,
+      "davies_bouldin": 1.7505,
+      "calinski_harabasz": 41.66,
+      "nmi_species": 0.4105,
+      "ari_species": 0.0953,
+      "homogeneity_species": 0.4048,
+      "completeness_species": 0.4164,
+      "nmi_vocalization": 0.0822,
+      "is_primary": false
+    }
+  ],
+  "cluster_profiles": [
+    {
+      "cluster_id": 0,
+      "label": "Clúster 0: Registro agudo, estructura armónica mixta (emisión pausada)",
+      "size": 184,
+      "percentage": 19.01,
+      "acoustic_means": {
+        "centroid_khz": 3.35,
+        "bandwidth_khz": 1.32,
+        "rolloff85_khz": 4.51,
+        "flatness": 0.2351,
+        "syllable_rate_hz": 1.82,
+        "dynamic_range_db": 15.29,
+        "duration_sec": 59.2
+      },
+      "quality_distribution": {
+        "A": 111,
+        "B": 68,
+        "C": 5
+      },
+      "vocalization_distribution": {
+        "call": 58,
+        "song": 123,
+        "stuttersong": 2,
+        "subsong": 1
+      },
+      "top_species_posthoc": [
+        {
+          "especie": "Saltator aurantiirostris",
+          "count": 17
+        },
+        {
+          "especie": "Myrmophylax atrothorax",
+          "count": 17
+        },
+        {
+          "especie": "Pyrrhura molinae",
+          "count": 14
+        },
+        {
+          "especie": "Cranioleuca albiceps",
+          "count": 13
+        },
+        {
+          "especie": "Myiothlypis signata",
+          "count": 11
+        }
+      ],
+      "prototypes": [
+        {
+          "id": "627063",
+          "especie": "Troglodytes aedon",
+          "tipo_vocalizacion": "song",
+          "calidad": "A",
+          "duracion_seg": 20.74,
+          "distance": 2.9285
+        },
+        {
+          "id": "735491",
+          "especie": "Phytotoma rutila",
+          "tipo_vocalizacion": "song",
+          "calidad": "B",
+          "duracion_seg": 91.76,
+          "distance": 3.4759
+        },
+        {
+          "id": "635086",
+          "especie": "Saltator aurantiirostris",
+          "tipo_vocalizacion": "song",
+          "calidad": "B",
+          "duracion_seg": 65.57,
+          "distance": 3.7272
+        }
+      ]
+    },
+    {
+      "cluster_id": 1,
+      "label": "Clúster 1: Registro medio, estructura armónica mixta (emisión pausada)",
+      "size": 309,
+      "percentage": 31.92,
+      "acoustic_means": {
+        "centroid_khz": 2.43,
+        "bandwidth_khz": 1.16,
+        "rolloff85_khz": 3.38,
+        "flatness": 0.2261,
+        "syllable_rate_hz": 1.52,
+        "dynamic_range_db": 8.18,
+        "duration_sec": 63.71
+      },
+      "quality_distribution": {
+        "A": 161,
+        "B": 119,
+        "C": 29
+      },
+      "vocalization_distribution": {
+        "song": 202,
+        "call": 101,
+        "subsong": 4,
+        "uncertain": 1,
+        "duet": 1
+      },
+      "top_species_posthoc": [
+        {
+          "especie": "Grallaria erythrotis",
+          "count": 20
+        },
+        {
+          "especie": "Sciaphylax hemimelaena",
+          "count": 19
+        },
+        {
+          "especie": "Patagioenas plumbea",
+          "count": 17
+        },
+        {
+          "especie": "Xiphorhynchus guttatus",
+          "count": 17
+        },
+        {
+          "especie": "Myrmoborus myotherinus",
+          "count": 16
+        }
+      ],
+      "prototypes": [
+        {
+          "id": "43899",
+          "especie": "Henicorhina leucophrys",
+          "tipo_vocalizacion": "song",
+          "calidad": "A",
+          "duracion_seg": 18.28,
+          "distance": 2.8994
+        },
+        {
+          "id": "2279",
+          "especie": "Xiphorhynchus guttatus",
+          "tipo_vocalizacion": "call",
+          "calidad": "A",
+          "duracion_seg": 11.33,
+          "distance": 2.9947
+        },
+        {
+          "id": "708367",
+          "especie": "Turdus hauxwelli",
+          "tipo_vocalizacion": "song",
+          "calidad": "A",
+          "duracion_seg": 498.51,
+          "distance": 3.3045
+        }
+      ]
+    },
+    {
+      "cluster_id": 2,
+      "label": "Clúster 2: Registro medio, estructura armónica mixta (cadencia moderada)",
+      "size": 335,
+      "percentage": 34.61,
+      "acoustic_means": {
+        "centroid_khz": 2.57,
+        "bandwidth_khz": 1.31,
+        "rolloff85_khz": 3.67,
+        "flatness": 0.2308,
+        "syllable_rate_hz": 2.31,
+        "dynamic_range_db": 6.99,
+        "duration_sec": 46.46
+      },
+      "quality_distribution": {
+        "A": 71,
+        "B": 197,
+        "C": 67
+      },
+      "vocalization_distribution": {
+        "call": 138,
+        "song": 176,
+        "scold": 1,
+        "duet": 8,
+        "rattles": 1,
+        "chattering in top of tree": 1,
+        "vocalizations": 1,
+        "stuttersong": 2,
+        "uncertain": 1,
+        "subsong": 5,
+        "daysong": 1
+      },
+      "top_species_posthoc": [
+        {
+          "especie": "Asthenes dorbignyi",
+          "count": 19
+        },
+        {
+          "especie": "Sittasomus griseicapillus",
+          "count": 16
+        },
+        {
+          "especie": "Scytalopus zimmeri",
+          "count": 16
+        },
+        {
+          "especie": "Scytalopus bolivianus",
+          "count": 15
+        },
+        {
+          "especie": "Phytotoma rutila",
+          "count": 14
+        }
+      ],
+      "prototypes": [
+        {
+          "id": "16300",
+          "especie": "Scytalopus zimmeri",
+          "tipo_vocalizacion": "song",
+          "calidad": "B",
+          "duracion_seg": 37.8,
+          "distance": 2.538
+        },
+        {
+          "id": "1166265",
+          "especie": "Scytalopus zimmeri",
+          "tipo_vocalizacion": "song",
+          "calidad": "C",
+          "duracion_seg": 7.44,
+          "distance": 2.6057
+        },
+        {
+          "id": "47123",
+          "especie": "Pyrrhura molinae",
+          "tipo_vocalizacion": "call",
+          "calidad": "B",
+          "duracion_seg": 26.44,
+          "distance": 2.8686
+        }
+      ]
+    },
+    {
+      "cluster_id": 3,
+      "label": "Clúster 3: Registro medio, silbidos tonales (ritmo rápido)",
+      "size": 140,
+      "percentage": 14.46,
+      "acoustic_means": {
+        "centroid_khz": 2.6,
+        "bandwidth_khz": 0.89,
+        "rolloff85_khz": 3.3,
+        "flatness": 0.1103,
+        "syllable_rate_hz": 3.7,
+        "dynamic_range_db": 11.43,
+        "duration_sec": 54.28
+      },
+      "quality_distribution": {
+        "A": 76,
+        "B": 60,
+        "C": 4
+      },
+      "vocalization_distribution": {
+        "song": 112,
+        "call": 21,
+        "scold": 1,
+        "vocalizations": 2,
+        "long series. alarm?": 1,
+        "duet": 2,
+        "pair chatter": 1
+      },
+      "top_species_posthoc": [
+        {
+          "especie": "Taraba major",
+          "count": 21
+        },
+        {
+          "especie": "Stigmatura budytoides",
+          "count": 15
+        },
+        {
+          "especie": "Campylorhynchus turdinus",
+          "count": 13
+        },
+        {
+          "especie": "Scytalopus schulenbergi",
+          "count": 11
+        },
+        {
+          "especie": "Cantorchilus guarayanus",
+          "count": 11
+        }
+      ],
+      "prototypes": [
+        {
+          "id": "63415",
+          "especie": "Elaenia parvirostris",
+          "tipo_vocalizacion": "song",
+          "calidad": "B",
+          "duracion_seg": 34.74,
+          "distance": 3.9056
+        },
+        {
+          "id": "708861",
+          "especie": "Stigmatura budytoides",
+          "tipo_vocalizacion": "song",
+          "calidad": "B",
+          "duracion_seg": 15.81,
+          "distance": 4.0859
+        },
+        {
+          "id": "708860",
+          "especie": "Stigmatura budytoides",
+          "tipo_vocalizacion": "song",
+          "calidad": "B",
+          "duracion_seg": 20.71,
+          "distance": 4.2732
+        }
+      ]
+    }
+  ],
+  "model_artifact": "artifacts/models/unsupervised_clustering.joblib"
+}

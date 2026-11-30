@@ -1,4 +1,4 @@
-# I. Introducción
+﻿# I. Introducción
 
 El reconocimiento automático de señales acústicas constituye una de las ramas más dinámicas dentro del **Reconocimiento de Voz** y el aprendizaje automático moderno. Si bien sus aplicaciones más conocidas se orientan al habla humana, las mismas bases de procesamiento tiempo-frecuencia y aprendizaje profundo permiten abordar un subproblema científico de alto valor ambiental: el **reconocimiento acústico de especies de aves a partir de sus vocalizaciones**.
 

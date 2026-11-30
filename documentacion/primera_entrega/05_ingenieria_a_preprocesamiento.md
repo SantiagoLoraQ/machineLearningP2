@@ -1,4 +1,4 @@
-# V. Ingeniería — (a) Preprocesamiento del Dataset
+﻿# V. Ingeniería — (a) Preprocesamiento del Dataset
 
 ## 1. Limpieza Automatizada del CSV (`dataset_limpio.csv`)
 

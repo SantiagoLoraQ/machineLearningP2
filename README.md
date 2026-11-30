@@ -1,105 +1,75 @@
-# Reconocimiento Acústico de Vocalizaciones de Aves de Bolivia — Primera Entrega
+# Reconocimiento Acústico de Vocalizaciones de Aves de Bolivia (Entregas 1 y 2)
 
-Prototipo académico full-stack (**PyTorch + FastAPI + React JS**) para la **Práctica del Segundo Parcial** (Área: *Reconocimiento de Voz* — Subproblema: *Identificación acústica de 39 especies de aves de Bolivia*).
+Sistema académico full-stack (**PyTorch + scikit-learn + FastAPI + React JS**) para la **Práctica del Segundo Parcial** de Machine Learning (UMSS — FCyT — Ingeniería de Sistemas).
 
-> **Alcance de esta Primera Entrega:** Implementa exclusivamente el modelo supervisado de Deep Learning (**CNN 2D sobre espectrogramas de Mel en dB**), el flujo reproducible de limpieza y extracción en lote, la API local de inferencia y la interfaz web interactiva en React. El segundo modelo de **Aprendizaje No Supervisado** queda estrictamente reservado para la siguiente entrega (`src/unsupervised/`).
-
----
-
-## Arquitectura General
-
-1. **Preprocesamiento Reproducible (`src/data/`):**
-   - `clean_csv.py`: Depura `CSV/manifest_verificado.csv` (1,000 → **972 grabaciones válidas** de **39 especies**, excluyendo 27 registros de `"Mystery mystery"` y 1 archivo ausente `XC1630.mp3`), genera rutas relativas portables con `pathlib` y verifica duración/legibilidad real con `soundfile`.
-   - `extract_spectrograms.py`: Divide de forma estratificada por grabación (**70% train / 15% val / 15% test**) sin fuga de datos, estandariza a **22,050 Hz mono**, selecciona hasta 3 ventanas energéticas de **4.0 s** y extrae en lote **2,813 espectrogramas de Mel en dB** de forma `(64, 173)` mediante `scipy.signal.stft`.
-2. **Modelo Supervisado PyTorch (`src/model/`):**
-   - `BirdCNN2D` (`cnn2d.py`): CNN 2D de 4 bloques (`24 → 48 → 96 → 192` canales, **248,911 parámetros**) con *BatchNorm*, *ReLU*, *MaxPool2d*, *AdaptiveAvgPool2d*, *Dropout2d/Dropout* y salida Softmax sobre 39 clases.
-   - `train.py` & `evaluate.py`: `WeightedRandomSampler`, *SpecAugment* (enmascaramiento tiempo/frecuencia + *time roll* + ruido gaussiano en entrenamiento), `AdamW` con `weight_decay`, `ReduceLROnPlateau` y *Early Stopping*.
-   - **Resultados verificados en prueba independiente (`145` grabaciones):** **65.52% Accuracy**, **81.38% Top-3**, **87.59% Top-5**, **0.6332 F1-Macro**, **1.3451 Test Loss**.
-3. **Backend Local (`backend/`):**
-   - API REST en **FastAPI** que sirve estadísticas del dataset, streaming de audios locales, inferencia unificada sobre archivos `.wav`/`.mp3`/`.flac`/`.ogg` o muestras de prueba, generación dinámica de espectrogramas PNG en Base64 y métricas de evaluación.
-4. **Frontend Interactivo (`frontend/`):**
-   - Aplicación web en **React (JavaScript) + Vite + Recharts** con estilo clásico en tonalidades verdes, soporte de **modo claro / modo oscuro** y 4 pestañas: *Identificar Ave* (con botones centrales para **subir archivo** o **escuchar en vivo por micrófono** grabando en `.wav` PCM, más selector opcional de muestras del dataset), *Dataset*, *Métricas del Modelo* (incluyendo matriz de confusión interactiva 39×39) y *No Supervisado (Próximamente)*.
+Combina en una sola plataforma interactiva:
+1. **Primera Entrega (Aprendizaje Profundo Supervisado):** Clasificación de **39 especies de aves de Bolivia** mediante la red **BirdCNN2D** (248,911 parámetros) entrenada sobre **2,813 espectrogramas de Mel (64×173 dB)**. Resultados verificados en prueba independiente (`145` grabaciones): **65.52% Accuracy**, **81.38% Top-3**, **87.59% Top-5** y **0.6332 F1-Macro**.
+2. **Segunda Entrega (Aprendizaje No Supervisado):** Descubrimiento de **morfotipos bioacústicos** sin etiquetas mediante **74 descriptores físicos** (`968 × 74`), reducción **PCA (16 componentes, 86.27% varianza)**, proyección **t-SNE 2D** y comparativa **K-Means (K = 4, Silhouette = 0.1365)** vs. **Jerárquico Ward** vs. **HDBSCAN**, integrado en vivo a FastAPI y React.
+3. **Flujo Seccionado Estilo Google Colab:** Scripts de limpieza (`src/data/clean_csv.py`), extracción espectral (`src/data/extract_spectrograms.py`) y modelado no supervisado (`src/unsupervised/`) organizados en bloques `# %% [SECCIÓN ...]` junto con **dos notebooks Jupyter ejecutables** en `notebooks/`.
 
 ---
 
-## Estructura de Carpetas
+## Estructura del Repositorio
 
 ```text
 Sonidos de Aves/
-├── Audios/                                 # Audios originales por especie (preservado)
-├── CSV/                                    # Manifiesto base manifest_verificado.csv (preservado)
+├── Audios/                                 # 972 audios originales por especie (preservado)
+├── CSV/manifest_verificado.csv             # Manifiesto base (1,000 filas, preservado)
+├── LEEME_GUIA_EJECUCION.txt                # Guía rápida de ejecución para revisión
+├── notebooks/
+│   ├── 01_Limpieza_y_Espectrogramas_Paso_a_Paso.ipynb
+│   └── 02_Modelo_No_Supervisado_Clustering.ipynb
 ├── data/
-│   ├── processed/                          # dataset_limpio.csv, audit_limpieza.json, splits.csv
-│   └── spectrograms/                       # *.npy (64x173), spectrogram_index.csv, extraction_errors.json
+│   ├── processed/                          # dataset_limpio.csv, audit_limpieza.json, splits.csv, unsupervised_features.csv
+│   └── spectrograms/                       # 2,813 archivos *.npy (64x173), extraction_errors.json
 ├── artifacts/
-│   ├── models/                             # best_bird_cnn.pt, class_mapping.json, model_config.json
-│   └── metrics/                            # dataset_stats.json, training_history.json, test_metrics.json, ...
+│   ├── models/                             # best_bird_cnn.pt, unsupervised_clustering.joblib, class_mapping.json
+│   └── metrics/                            # test_metrics.json, unsupervised_overview.json, unsupervised_points.json
 ├── src/
-│   ├── config.py                           # Única fuente de rutas portables (pathlib) e hiperparámetros
+│   ├── config.py                           # Única fuente de rutas portables (pathlib)
 │   ├── data/
-│   │   ├── clean_csv.py
-│   │   └── extract_spectrograms.py
-│   ├── model/
-│   │   ├── cnn2d.py
-│   │   ├── dataset.py
-│   │   ├── train.py
-│   │   └── evaluate.py
-│   └── unsupervised/                       # RESERVADO para la Segunda Entrega (sin lógica ML aún)
-├── backend/
-│   ├── audio_inference.py
-│   └── main.py
-├── frontend/                               # React + Vite (JavaScript)
-├── documentacion/                          # 9 archivos .md por subtítulo listos para LaTeX
-└── requirements.txt
+│   │   ├── clean_csv.py                    # [SECCIÓN 1..5] Auditoría y limpieza 1,000 -> 972
+│   │   └── extract_spectrograms.py         # [SECCIÓN 1..6] Mel 64x173 y split sin fuga 972 -> 968
+│   ├── model/                              # BirdCNN2D, entrenamiento y evaluación supervisada
+│   └── unsupervised/                       # [SECCIÓN 1..6] 74 descriptores, PCA, t-SNE, K-Means/Ward/HDBSCAN
+├── backend/                                # API FastAPI (inferencia dual supervisada + no supervisada)
+├── frontend/                               # Aplicación React + Vite (tema clásico verde Claro/Oscuro)
+└── documentacion/
+    ├── Machine_Learning_P2.pdf             # Informe final Primera Entrega
+    ├── primera_entrega/                    # Documentación Markdown Entrega 1
+    └── segunda_entrega/                    # Documentación Markdown Entrega 2, LaTeX APA 7 y Guía de Defensa
 ```
 
 ---
 
-## Guía de Ejecución en Local (Windows PowerShell)
+## Ejecución Rápida (Entorno Local Windows)
 
-### 1. Instalar dependencias de Python (`.venv`)
-
+### 1. Instalar dependencias (si no existe `.venv` o `frontend/node_modules`)
 ```powershell
-cd "c:\Users\pixel\Downloads\Sonidos de Aves"
 py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-> Si deseas instalar explícitamente la variante CPU de PyTorch:
-> `.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu`
-
-### 2. Ejecutar el pipeline de datos y entrenamiento
-
-*(Nota: Los artefactos ya vienen pre-generados y evaluados; vuelve a ejecutar estos pasos si realizas limpieza manual de archivos en `Audios/`.)*
-
-```powershell
-# Paso 1: Limpiar CSV y validar archivos físicos en Audios/
-.\.venv\Scripts\python.exe -m src.data.clean_csv
-
-# Paso 2: Dividir de forma estratificada y extraer espectrogramas Mel en lote
-.\.venv\Scripts\python.exe -m src.data.extract_spectrograms
-
-# Paso 3: Entrenar CNN 2D y evaluar automáticamente sobre el conjunto test
-.\.venv\Scripts\python.exe -u -m src.model.train
-```
-
-### 3. Levantar el Backend Local (FastAPI)
-
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-La documentación interactiva Swagger estará disponible en `http://127.0.0.1:8000/docs`.
-
-### 4. Instalar y levantar el Frontend (React + Vite)
-
-En una segunda terminal PowerShell:
-
-```powershell
-cd "c:\Users\pixel\Downloads\Sonidos de Aves\frontend"
+cd frontend
 npm install
+cd ..
+```
+
+### 2. Iniciar la Plataforma Web Completa
+**Terminal 1 — Backend FastAPI:**
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+**Terminal 2 — Frontend React:**
+```powershell
+cd frontend
 npm run dev
 ```
+Abrir en el navegador: **http://127.0.0.1:5173**
 
-Abre en tu navegador **`http://localhost:5173`**.
+### 3. Reproducir Flujo Seccionado por Consola (Opcional)
+Los modelos ya están entrenados y listos (`best_bird_cnn.pt` y `unsupervised_clustering.joblib`). Si se desea re-ejecutar limpieza, espectrogramas o clustering no supervisado paso a paso:
+```powershell
+.\.venv\Scripts\python.exe -m src.data.clean_csv
+.\.venv\Scripts\python.exe -u -m src.data.extract_spectrograms
+.\.venv\Scripts\python.exe -u -m src.unsupervised.train_clustering
+```
+*(No es necesario reentrenar `src.model.train`, pues `best_bird_cnn.pt` de la Primera Entrega ya está optimizado y validado).*

@@ -1,0 +1,81 @@
+================================================================================
+GUIA RAPIDA DE EJECUCION - PROYECTO BIOACUSTICA DE AVES DE BOLIVIA
+Universidad Mayor de San Simon (UMSS) - FCyT - Machine Learning (Grupo N°17)
+Docente: Ing. Rodriguez Bilbao Erika Patricia
+Entregas incluidas: Primera Entrega (CNN 2D Supervisada) + Segunda Entrega (No Supervisado)
+================================================================================
+
+REQUISITOS PREVIOS
+------------------
+- Python 3.10 o superior (ej. Python 3.14 via "py")
+- Node.js 18+ y npm
+
+NOTA IMPORTANTE SOBRE MODELOS PRE-ENTRENADOS:
+El proyecto ya incluye ambos modelos entrenados y listos para usar inmediatamente:
+  1) Supervisado (Entrega 1)    : artifacts/models/best_bird_cnn.pt
+  2) No Supervisado (Entrega 2) : artifacts/models/unsupervised_clustering.joblib
+NO hace falta esperar un reentrenamiento largo para revisar o calificar la web.
+
+
+--------------------------------------------------------------------------------
+PASO 1: PREPARAR ENTORNOS (SOLO SI NO EXISTEN .venv O node_modules)
+--------------------------------------------------------------------------------
+Abrir PowerShell en esta carpeta raiz ("Sonidos de Aves") y ejecutar:
+
+  py -m venv .venv
+  .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+  cd frontend
+  npm install
+  cd ..
+
+
+--------------------------------------------------------------------------------
+PASO 2: INICIAR LA APLICACION WEB COMPLETA (2 TERMINALES)
+--------------------------------------------------------------------------------
+[Terminal 1 - Backend FastAPI] en la carpeta raiz:
+  .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+
+[Terminal 2 - Frontend React] dentro de frontend/:
+  cd frontend
+  npm run dev
+
+Luego abrir en el navegador:
+  http://127.0.0.1:5173
+
+Dentro de la web encontrara:
+  - Identificar Ave       : Clasificacion supervisada Top-5 + perfil no supervisado en vivo
+  - Dataset               : Exploracion de las 972 grabaciones limpias y 39 especies
+  - Modelo Supervisado    : Metricas CNN 2D (65.52% Test Acc / 87.59% Top-5 / Matriz 39x39)
+  - Modelo No Supervisado : Mapa interactivo t-SNE/PCA con audio al clic, Codo/Silueta y perfiles
+
+
+--------------------------------------------------------------------------------
+PASO 3: REVISAR NOTEBOOKS Y CODIGO SECCIONADO ESTILO GOOGLE COLAB
+--------------------------------------------------------------------------------
+Para revisar el flujo paso a paso de limpieza, espectrogramas y clustering:
+  - notebooks/01_Limpieza_y_Espectrogramas_Paso_a_Paso.ipynb
+  - notebooks/02_Modelo_No_Supervisado_Clustering.ipynb
+  - Scripts Python seccionados (# %% [SECCION ...]):
+      src/data/clean_csv.py
+      src/data/extract_spectrograms.py
+      src/unsupervised/features.py
+      src/unsupervised/train_clustering.py
+
+Si desea volver a correr el flujo desde consola:
+  .\.venv\Scripts\python.exe -m src.data.clean_csv
+  .\.venv\Scripts\python.exe -u -m src.data.extract_spectrograms
+  .\.venv\Scripts\python.exe -u -m src.unsupervised.train_clustering
+
+
+--------------------------------------------------------------------------------
+PASO 4: DOCUMENTACION E INFORME (SEGUNDA ENTREGA)
+--------------------------------------------------------------------------------
+  - documentacion/segunda_entrega/01_introduccion_y_contexto.md
+  - documentacion/segunda_entrega/02_objetivos_segunda_entrega.md
+  - documentacion/segunda_entrega/03_limpieza_y_extraccion_colab.md
+  - documentacion/segunda_entrega/04_ingenieria_no_supervisada.md
+  - documentacion/segunda_entrega/05_integracion_sistema_y_validacion.md
+  - documentacion/segunda_entrega/06_conclusiones_y_recomendaciones.md
+  - documentacion/segunda_entrega/07_guia_presentacion_y_defensa.md
+  - documentacion/segunda_entrega/Informe_Segunda_Entrega_UMSS.tex
+================================================================================

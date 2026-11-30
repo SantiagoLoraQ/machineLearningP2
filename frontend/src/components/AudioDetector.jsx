@@ -598,6 +598,44 @@ export default function AudioDetector({ theme = 'light' }) {
                     <span className="badge badge-neutral">Calidad: {prediction.calidad}</span>
                   </div>
                 )}
+
+                {prediction.unsupervised && (
+                  <div
+                    style={{
+                      marginTop: 12,
+                      paddingTop: 10,
+                      borderTop: '1px solid var(--border-color)',
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                        Perfil Acústico No Supervisado (K-Means sobre PCA)
+                      </div>
+                      <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+                        {prediction.unsupervised.cluster_label}
+                      </div>
+                    </div>
+                    <div className="pill-list">
+                      <span className="badge badge-green">
+                        Centroide: {prediction.unsupervised.centroid_khz} kHz
+                      </span>
+                      <span className="badge badge-neutral">
+                        Ancho banda: {prediction.unsupervised.bandwidth_khz} kHz
+                      </span>
+                      <span className="badge badge-neutral">
+                        Ritmo: {prediction.unsupervised.syllable_rate_hz} ev/s
+                      </span>
+                      <span className="badge badge-neutral">
+                        Dist. centroide: {prediction.unsupervised.distance_to_centroid}
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}

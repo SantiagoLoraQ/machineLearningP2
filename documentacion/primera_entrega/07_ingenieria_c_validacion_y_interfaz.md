@@ -1,4 +1,4 @@
-# V. Ingeniería — (c) Validación del Modelo, Gráficas e Interfaz Web
+﻿# V. Ingeniería — (c) Validación del Modelo, Gráficas e Interfaz Web
 
 ## 1. Validación en el Conjunto de Prueba Independiente (`test`)
 
