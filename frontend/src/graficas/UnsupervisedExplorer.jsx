@@ -28,7 +28,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { getAudioUrl } from '../api/client';
-import AnalysisWorkbench from './AnalysisWorkbench';
+import AnalysisWorkbench from '../layout/AnalysisWorkbench';
 
 const LIGHT_GROUP_COLORS = [
   '#2d6a4f',

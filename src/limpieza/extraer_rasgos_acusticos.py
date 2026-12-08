@@ -4,7 +4,7 @@ Calcula 74 atributos numéricos por grabación a partir de sus espectrogramas
 de Mel (64x173 en dB) sin utilizar en ningún momento la etiqueta de especie.
 
 Uso:
-    python -m src.unsupervised.features
+    python -m src.limpieza.extraer_rasgos_acusticos
 """
 
 from __future__ import annotations
@@ -196,7 +196,7 @@ def extract_all_unsupervised_features(
     ensure_directories()
     if not spec_index_path.exists():
         raise FileNotFoundError(
-            f"No existe {spec_index_path}. Ejecuta primero: python -m src.data.extract_spectrograms"
+            f"No existe {spec_index_path}. Ejecuta primero: python -m src.limpieza.extraer_espectrogramas"
         )
 
     index_df = pd.read_csv(spec_index_path, dtype={"id": str})

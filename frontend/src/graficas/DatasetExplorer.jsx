@@ -24,7 +24,7 @@ import {
   Search,
   Table2,
 } from 'lucide-react';
-import AnalysisWorkbench from './AnalysisWorkbench';
+import AnalysisWorkbench from '../layout/AnalysisWorkbench';
 
 export default function DatasetExplorer({ summary, loading, error, theme = 'light' }) {
   const [activeView, setActiveView] = useState('overview');

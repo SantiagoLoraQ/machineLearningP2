@@ -5,12 +5,12 @@ import {
   getMetricsOverview,
   getUnsupervisedOverview,
 } from './api/client';
-import AudioDetector from './components/AudioDetector';
-import DatasetExplorer from './components/DatasetExplorer';
-import Header from './components/Header';
-import ModelComparison from './components/ModelComparison';
-import ModelMetrics from './components/ModelMetrics';
-import UnsupervisedExplorer from './components/UnsupervisedExplorer';
+import AudioDetector from './detector/AudioDetector';
+import DatasetExplorer from './graficas/DatasetExplorer';
+import Header from './layout/Header';
+import ModelComparison from './graficas/ModelComparison';
+import ModelMetrics from './graficas/ModelMetrics';
+import UnsupervisedExplorer from './graficas/UnsupervisedExplorer';
 
 function getInitialTheme() {
   try {

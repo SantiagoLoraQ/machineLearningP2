@@ -24,7 +24,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { getAudioUrl } from '../api/client';
-import AnalysisWorkbench from './AnalysisWorkbench';
+import AnalysisWorkbench from '../layout/AnalysisWorkbench';
 
 const LIGHT_CLUSTER_COLORS = ['#2d6a4f', '#9e7425', '#35687a', '#7a8c3c'];
 const DARK_CLUSTER_COLORS = ['#4ea578', '#cfa250', '#63a0b5', '#a1b55b'];

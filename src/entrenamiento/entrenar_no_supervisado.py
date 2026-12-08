@@ -5,7 +5,7 @@ mediante Método del Codo y Silhouette Score, y compara K-Means, Agrupamiento
 Jerárquico (Ward) y HDBSCAN sobre 74 descriptores bioacústicos sin etiquetas.
 
 Uso:
-    python -u -m src.unsupervised.train_clustering
+    python -u -m src.entrenamiento.entrenar_no_supervisado
 """
 
 from __future__ import annotations
@@ -21,22 +21,9 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.cluster import HDBSCAN, AgglomerativeClustering, KMeans
-from sklearn.decomposition import PCA
-from sklearn.manifold import TSNE
-from sklearn.metrics import (
-    adjusted_rand_score,
-    calinski_harabasz_score,
-    completeness_score,
-    davies_bouldin_score,
-    homogeneity_score,
-    normalized_mutual_info_score,
-    silhouette_score,
-)
 from sklearn.preprocessing import StandardScaler
 
 from src.config import (
-    RANDOM_SEED,
     UNSUPERVISED_FEATURES_PATH,
     UNSUPERVISED_MODEL_PATH,
     UNSUPERVISED_OVERVIEW_PATH,
@@ -44,82 +31,21 @@ from src.config import (
     ensure_directories,
     to_project_relative_posix,
 )
-from src.unsupervised.features import FEATURE_COLUMNS, extract_all_unsupervised_features
-
-K_CANDIDATES = [2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 39]
-
-
-def _safe_internal_metrics(
-    x_space: np.ndarray, labels: np.ndarray
-) -> dict[str, float | None]:
-    """Calcula Silhouette, Davies-Bouldin y Calinski-Harabasz ignorando ruido (-1)."""
-    mask = labels != -1
-    valid_x = x_space[mask]
-    valid_labels = labels[mask]
-    unique_clusters = np.unique(valid_labels)
-    if len(unique_clusters) < 2 or len(valid_x) <= len(unique_clusters):
-        return {"silhouette": None, "davies_bouldin": None, "calinski_harabasz": None}
-    return {
-        "silhouette": round(float(silhouette_score(valid_x, valid_labels)), 4),
-        "davies_bouldin": round(float(davies_bouldin_score(valid_x, valid_labels)), 4),
-        "calinski_harabasz": round(
-            float(calinski_harabasz_score(valid_x, valid_labels)), 2
-        ),
-    }
-
-
-def _posthoc_external_metrics(
-    labels: np.ndarray, df: pd.DataFrame
-) -> dict[str, float]:
-    """Evalúa alineación post-hoc frente a especie y vocalización (solo análisis)."""
-    sp_true = df["especie"].tolist()
-    voc_true = df["tipo_vocalizacion_principal"].tolist()
-    return {
-        "nmi_species": round(float(normalized_mutual_info_score(sp_true, labels)), 4),
-        "ari_species": round(float(adjusted_rand_score(sp_true, labels)), 4),
-        "homogeneity_species": round(float(homogeneity_score(sp_true, labels)), 4),
-        "completeness_species": round(float(completeness_score(sp_true, labels)), 4),
-        "nmi_vocalization": round(
-            float(normalized_mutual_info_score(voc_true, labels)), 4
-        ),
-    }
-
-
-def _describe_cluster_bioacoustics(
-    cid: int,
-    sub_df: pd.DataFrame,
-    global_means: dict[str, float],
-) -> str:
-    """Genera una etiqueta bioacústica interpretable a partir de promedios físicos."""
-    c_khz = float(sub_df["centroid_khz_mean"].mean())
-    flat = float(sub_df["flatness_mean"].mean())
-    syl = float(sub_df["syllable_rate_hz"].mean())
-
-    # Clasificar altura tonal relativa al promedio del corpus
-    if c_khz >= global_means["centroid_khz_mean"] + 0.35:
-        pitch_desc = "Registro agudo"
-    elif c_khz <= global_means["centroid_khz_mean"] - 0.35:
-        pitch_desc = "Registro grave"
-    else:
-        pitch_desc = "Registro medio"
-
-    # Clasificar pureza tonal vs banda ancha / ruido armónico
-    if flat <= global_means["flatness_mean"] * 0.88:
-        tone_desc = "silbidos tonales"
-    elif flat >= global_means["flatness_mean"] * 1.12:
-        tone_desc = "banda ancha / trinos densos"
-    else:
-        tone_desc = "estructura armónica mixta"
-
-    # Clasificar ritmo temporal
-    if syl >= global_means["syllable_rate_hz"] * 1.15:
-        rhythm_desc = "ritmo rápido"
-    elif syl <= global_means["syllable_rate_hz"] * 0.85:
-        rhythm_desc = "emisión pausada"
-    else:
-        rhythm_desc = "cadencia moderada"
-
-    return f"Clúster {cid}: {pitch_desc}, {tone_desc} ({rhythm_desc})"
+from src.limpieza.extraer_rasgos_acusticos import (
+    FEATURE_COLUMNS,
+    extract_all_unsupervised_features,
+)
+from src.modelos.clustering_no_supervisado import (
+    K_CANDIDATES,
+    build_hdbscan_model,
+    build_kmeans_model,
+    build_pca_reducer,
+    build_tsne_projector,
+    build_ward_model,
+    compute_internal_metrics,
+    compute_posthoc_external_metrics,
+    describe_cluster_bioacoustics,
+)
 
 
 def train_unsupervised_pipeline(
@@ -142,13 +68,13 @@ def train_unsupervised_pipeline(
 
     # %% [SECCIÓN 2] Reducción dimensional con PCA y proyección 2D con t-SNE
     # Retiene >= 85% de varianza (entre 8 y 20 componentes) y genera mapa 2D para inspección.
-    pca_full = PCA(random_state=RANDOM_SEED)
+    pca_full = build_pca_reducer(n_components=None)
     pca_full.fit(x_scaled)
     cum_var = np.cumsum(pca_full.explained_variance_ratio_)
     idx_85 = int(np.argmax(cum_var >= 0.85)) + 1
     n_pca = int(np.clip(idx_85, 8, 20))
 
-    pca = PCA(n_components=n_pca, random_state=RANDOM_SEED)
+    pca = build_pca_reducer(n_components=n_pca)
     x_pca = pca.fit_transform(x_scaled)
 
     pca_variance_curve = [
@@ -161,22 +87,16 @@ def train_unsupervised_pipeline(
         for i in range(min(15, len(cum_var)))
     ]
 
-    tsne = TSNE(
-        n_components=2,
-        perplexity=30,
-        init="pca",
-        learning_rate="auto",
-        random_state=RANDOM_SEED,
-    )
+    tsne = build_tsne_projector(perplexity=30)
     x_tsne = tsne.fit_transform(x_pca)
 
     # %% [SECCIÓN 3] Barrido de K: Método del Codo (Inercia) y Silhouette Score
     # Evalúa particiones de K=2 a K=39 y elige el K* óptimo en gremios acústicos [4..8].
     k_sweep: list[dict[str, Any]] = []
     for k in K_CANDIDATES:
-        km = KMeans(n_clusters=k, n_init=20, random_state=RANDOM_SEED)
+        km = build_kmeans_model(n_clusters=k, n_init=20)
         lbls = km.fit_predict(x_pca)
-        metrics = _safe_internal_metrics(x_pca, lbls)
+        metrics = compute_internal_metrics(x_pca, lbls)
         k_sweep.append(
             {
                 "k": int(k),
@@ -195,16 +115,16 @@ def train_unsupervised_pipeline(
 
     # %% [SECCIÓN 4] Comparación de algoritmos: K-Means, Ward (Jerárquico), HDBSCAN y K=39
     # Ajusta cada algoritmo en el espacio PCA y compara métricas internas y post-hoc.
-    kmeans_opt = KMeans(n_clusters=optimal_k, n_init=20, random_state=RANDOM_SEED)
+    kmeans_opt = build_kmeans_model(n_clusters=optimal_k, n_init=20)
     labels_kmeans_opt = kmeans_opt.fit_predict(x_pca)
 
-    ward_opt = AgglomerativeClustering(n_clusters=optimal_k, linkage="ward")
+    ward_opt = build_ward_model(n_clusters=optimal_k)
     labels_ward_opt = ward_opt.fit_predict(x_pca)
 
-    hdbscan_model = HDBSCAN(min_cluster_size=12, min_samples=5)
+    hdbscan_model = build_hdbscan_model(min_cluster_size=12, min_samples=5)
     labels_hdbscan = hdbscan_model.fit_predict(x_pca)
 
-    kmeans_39 = KMeans(n_clusters=39, n_init=20, random_state=RANDOM_SEED)
+    kmeans_39 = build_kmeans_model(n_clusters=39, n_init=20)
     labels_kmeans_39 = kmeans_39.fit_predict(x_pca)
 
     hdb_clusters = len([c for c in set(labels_hdbscan.tolist()) if c != -1])
@@ -217,8 +137,8 @@ def train_unsupervised_pipeline(
             "family": "Particional (Centroides)",
             "clusters_found": optimal_k,
             "noise_points": 0,
-            **_safe_internal_metrics(x_pca, labels_kmeans_opt),
-            **_posthoc_external_metrics(labels_kmeans_opt, df),
+            **compute_internal_metrics(x_pca, labels_kmeans_opt),
+            **compute_posthoc_external_metrics(labels_kmeans_opt, df),
             "is_primary": True,
         },
         {
@@ -227,8 +147,8 @@ def train_unsupervised_pipeline(
             "family": "Aglomerativo Jerárquico",
             "clusters_found": optimal_k,
             "noise_points": 0,
-            **_safe_internal_metrics(x_pca, labels_ward_opt),
-            **_posthoc_external_metrics(labels_ward_opt, df),
+            **compute_internal_metrics(x_pca, labels_ward_opt),
+            **compute_posthoc_external_metrics(labels_ward_opt, df),
             "is_primary": False,
         },
         {
@@ -237,8 +157,8 @@ def train_unsupervised_pipeline(
             "family": "Densidad Automática",
             "clusters_found": hdb_clusters,
             "noise_points": hdb_noise,
-            **_safe_internal_metrics(x_pca, labels_hdbscan),
-            **_posthoc_external_metrics(labels_hdbscan, df),
+            **compute_internal_metrics(x_pca, labels_hdbscan),
+            **compute_posthoc_external_metrics(labels_hdbscan, df),
             "is_primary": False,
         },
         {
@@ -247,8 +167,8 @@ def train_unsupervised_pipeline(
             "family": "Comparativa Taxonómica",
             "clusters_found": 39,
             "noise_points": 0,
-            **_safe_internal_metrics(x_pca, labels_kmeans_39),
-            **_posthoc_external_metrics(labels_kmeans_39, df),
+            **compute_internal_metrics(x_pca, labels_kmeans_39),
+            **compute_posthoc_external_metrics(labels_kmeans_39, df),
             "is_primary": False,
         },
     ]
@@ -279,7 +199,7 @@ def train_unsupervised_pipeline(
 
     for cid in range(optimal_k):
         sub = df_work[df_work["cluster_kmeans"] == cid].copy()
-        label = _describe_cluster_bioacoustics(cid, sub, global_means)
+        label = describe_cluster_bioacoustics(cid, sub, global_means)
         cluster_labels_map[cid] = label
 
         top_species_counts = Counter(sub["especie"].tolist()).most_common(5)

@@ -4,7 +4,7 @@ Genera métricas globales, reporte por especie, matriz de confusión 39x39,
 pares más confundidos y análisis de errores por calidad (A/B/C) y tipo de vocalización.
 
 Uso:
-    python -m src.model.evaluate
+    python -m src.entrenamiento.evaluar_supervisado
 """
 
 from __future__ import annotations
@@ -37,8 +37,8 @@ from src.config import (
     ensure_directories,
     to_project_relative_posix,
 )
-from src.model.cnn2d import BirdCNN2D
-from src.model.dataset import BirdSpectrogramDataset
+from src.modelos.cnn_supervisado import BirdCNN2D
+from src.modelos.dataset_pytorch import BirdSpectrogramDataset
 
 
 def _topk_accuracy(probs_matrix: np.ndarray, y_true: np.ndarray, k: int) -> float:
@@ -54,7 +54,7 @@ def evaluate_model() -> dict[str, Any]:
     ensure_directories()
     if not BEST_MODEL_PATH.exists():
         raise FileNotFoundError(
-            f"No existe {BEST_MODEL_PATH}. Ejecuta primero: python -m src.model.train"
+            f"No existe {BEST_MODEL_PATH}. Ejecuta primero: python -m src.entrenamiento.entrenar_supervisado"
         )
     if not SPEC_INDEX_PATH.exists():
         raise FileNotFoundError(f"No existe {SPEC_INDEX_PATH}.")

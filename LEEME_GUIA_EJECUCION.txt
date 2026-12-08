@@ -5,6 +5,21 @@ Docente: Ing. Rodriguez Bilbao Erika Patricia
 Entregas incluidas: Primera Entrega (CNN 2D Supervisada) + Segunda Entrega (No Supervisado)
 ================================================================================
 
+INDICE RAPIDO DE CODIGO (ver tambien MAPA_DEL_PROYECTO.md)
+--------------------------------------------------------------------------------
+  - Limpieza y extraccion   : src/limpieza/limpiar_dataset.py
+                              src/limpieza/extraer_espectrogramas.py
+                              src/limpieza/extraer_rasgos_acusticos.py
+  - Definicion de modelos   : src/modelos/cnn_supervisado.py
+                              src/modelos/dataset_pytorch.py
+                              src/modelos/clustering_no_supervisado.py
+  - Entrenamiento y eval.   : src/entrenamiento/entrenar_supervisado.py
+                              src/entrenamiento/evaluar_supervisado.py
+                              src/entrenamiento/entrenar_no_supervisado.py
+  - Graficas del informe    : src/graficas/generar_todas.py (y graficas_*.py)
+  - Interfaz web (React)    : frontend/src/graficas/, frontend/src/detector/, frontend/src/layout/
+  - Backend (FastAPI)       : backend/main.py, backend/audio_inference.py
+
 REQUISITOS PREVIOS
 ------------------
 - Python 3.10 o superior (ej. Python 3.14 via "py")
@@ -43,39 +58,33 @@ Luego abrir en el navegador:
   http://127.0.0.1:5173
 
 Dentro de la web encontrara:
-  - Identificar Ave       : Clasificacion supervisada Top-5 + perfil no supervisado en vivo
-  - Dataset               : Exploracion de las 972 grabaciones limpias y 39 especies
-  - Modelo Supervisado    : Metricas CNN 2D (65.52% Test Acc / 87.59% Top-5 / Matriz 39x39)
-  - Modelo No Supervisado : Mapa interactivo t-SNE/PCA con audio al clic, Codo/Silueta y perfiles
+  - Identificar Ave  : Clasificacion supervisada Top-5 + perfil no supervisado en vivo
+  - Dataset          : Vistas individuales de las 972 grabaciones limpias y 39 especies
+  - Supervisado (CNN): Vistas individuales de metricas CNN 2D y Matriz 39x39
+  - No Supervisado   : Vistas individuales t-SNE/PCA, Codo/Silueta y perfiles K=4
+  - Comparativa      : Cruce directo entre el modelo supervisado y el no supervisado
 
 
 --------------------------------------------------------------------------------
-PASO 3: REVISAR NOTEBOOKS Y CODIGO SECCIONADO ESTILO GOOGLE COLAB
+PASO 3: REVISAR NOTEBOOKS Y SCRIPTS POR MODULO
 --------------------------------------------------------------------------------
-Para revisar el flujo paso a paso de limpieza, espectrogramas y clustering:
+Notebooks paso a paso estilo Google Colab:
   - notebooks/01_Limpieza_y_Espectrogramas_Paso_a_Paso.ipynb
   - notebooks/02_Modelo_No_Supervisado_Clustering.ipynb
-  - Scripts Python seccionados (# %% [SECCION ...]):
-      src/data/clean_csv.py
-      src/data/extract_spectrograms.py
-      src/unsupervised/features.py
-      src/unsupervised/train_clustering.py
 
-Si desea volver a correr el flujo desde consola:
-  .\.venv\Scripts\python.exe -m src.data.clean_csv
-  .\.venv\Scripts\python.exe -u -m src.data.extract_spectrograms
-  .\.venv\Scripts\python.exe -u -m src.unsupervised.train_clustering
+Si desea volver a correr cada etapa desde consola:
+  .\.venv\Scripts\python.exe -m src.limpieza.limpiar_dataset
+  .\.venv\Scripts\python.exe -u -m src.limpieza.extraer_espectrogramas
+  .\.venv\Scripts\python.exe -u -m src.limpieza.extraer_rasgos_acusticos
+  .\.venv\Scripts\python.exe -u -m src.entrenamiento.entrenar_no_supervisado
+  .\.venv\Scripts\python.exe -u -m src.graficas.generar_todas
 
 
 --------------------------------------------------------------------------------
-PASO 4: DOCUMENTACION E INFORME (SEGUNDA ENTREGA)
+PASO 4: DOCUMENTACION E INFORME
 --------------------------------------------------------------------------------
-  - documentacion/segunda_entrega/01_introduccion_y_contexto.md
-  - documentacion/segunda_entrega/02_objetivos_segunda_entrega.md
-  - documentacion/segunda_entrega/03_limpieza_y_extraccion_colab.md
-  - documentacion/segunda_entrega/04_ingenieria_no_supervisada.md
-  - documentacion/segunda_entrega/05_integracion_sistema_y_validacion.md
-  - documentacion/segunda_entrega/06_conclusiones_y_recomendaciones.md
-  - documentacion/segunda_entrega/07_guia_presentacion_y_defensa.md
-  - documentacion/segunda_entrega/Informe_Segunda_Entrega_UMSS.tex
+  - MAPA_DEL_PROYECTO.md
+  - documentacion/primera_entrega/
+  - documentacion/segunda_entrega/
+  - documentacion/figuras_overleaf/Informe_Consolidado_Final_UMSS.pdf
 ================================================================================

@@ -27,7 +27,7 @@ from src.config import (
     UNSUPERVISED_OVERVIEW_PATH,
     UNSUPERVISED_POINTS_PATH,
 )
-from src.unsupervised import UNSUPERVISED_STATUS
+from src.modelos.clustering_no_supervisado import UNSUPERVISED_STATUS
 
 app = FastAPI(
     title="API Bioacústica - Aves de Bolivia (Supervisado + No Supervisado)",
@@ -69,7 +69,7 @@ def _load_samples_df() -> pd.DataFrame:
         return df
     raise HTTPException(
         status_code=503,
-        detail="Dataset limpio no encontrado. Ejecuta primero python -m src.data.clean_csv.",
+        detail="Dataset limpio no encontrado. Ejecuta primero python -m src.limpieza.limpiar_dataset.",
     )
 
 
@@ -105,7 +105,7 @@ def get_dataset_summary() -> dict[str, Any]:
     if stats is None:
         raise HTTPException(
             status_code=404,
-            detail="Estadísticas del dataset no disponibles. Ejecuta python -m src.data.clean_csv.",
+            detail="Estadísticas del dataset no disponibles. Ejecuta python -m src.limpieza.limpiar_dataset.",
         )
     return stats
 
@@ -187,7 +187,7 @@ async def predict_uploaded_audio(
     if not engine.is_ready:
         raise HTTPException(
             status_code=503,
-            detail="El modelo CNN 2D aún no está entrenado. Ejecuta python -m src.model.train.",
+            detail="El modelo CNN 2D aún no está entrenado. Ejecuta python -m src.entrenamiento.entrenar_supervisado.",
         )
 
     filename = file.filename or "audio_subido.wav"
@@ -270,7 +270,7 @@ def get_metrics_overview() -> dict[str, Any]:
     if test_metrics is None or training_history is None:
         raise HTTPException(
             status_code=404,
-            detail="Métricas del modelo no disponibles. Ejecuta python -m src.model.train.",
+            detail="Métricas del modelo no disponibles. Ejecuta python -m src.entrenamiento.entrenar_supervisado.",
         )
 
     return {
@@ -299,7 +299,7 @@ def get_unsupervised_overview() -> dict[str, Any]:
             status_code=404,
             detail=(
                 "Resultados no supervisados no disponibles. "
-                "Ejecuta: python -u -m src.unsupervised.train_clustering"
+                "Ejecuta: python -u -m src.entrenamiento.entrenar_no_supervisado"
             ),
         )
     return {

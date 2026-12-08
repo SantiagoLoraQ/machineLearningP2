@@ -5,7 +5,7 @@ Regularización (Dropout + weight_decay + label smoothing), ReduceLROnPlateau,
 Early Stopping y guardado del mejor checkpoint.
 
 Uso:
-    python -m src.model.train
+    python -m src.entrenamiento.entrenar_supervisado
 """
 
 from __future__ import annotations
@@ -49,8 +49,8 @@ from src.config import (
     ensure_directories,
     to_project_relative_posix,
 )
-from src.model.cnn2d import BirdCNN2D
-from src.model.dataset import BirdSpectrogramDataset, build_weighted_sampler
+from src.modelos.cnn_supervisado import BirdCNN2D
+from src.modelos.dataset_pytorch import BirdSpectrogramDataset, build_weighted_sampler
 
 
 def set_seed(seed: int = RANDOM_SEED) -> None:
@@ -130,7 +130,7 @@ def train_model(
 
     if not SPEC_INDEX_PATH.exists():
         raise FileNotFoundError(
-            f"No existe {SPEC_INDEX_PATH}. Ejecuta primero: python -m src.data.extract_spectrograms"
+            f"No existe {SPEC_INDEX_PATH}. Ejecuta primero: python -m src.limpieza.extraer_espectrogramas"
         )
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -346,7 +346,7 @@ def train_model(
 
 def main() -> None:
     train_model()
-    from src.model.evaluate import evaluate_model
+    from src.entrenamiento.evaluar_supervisado import evaluate_model
 
     evaluate_model()
 

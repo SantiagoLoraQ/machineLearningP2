@@ -25,7 +25,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
-import AnalysisWorkbench from './AnalysisWorkbench';
+import AnalysisWorkbench from '../layout/AnalysisWorkbench';
 
 function cellBackground(val, maxVal, isDiag, isDark) {
   if (val === 0) return isDark ? '#161f19' : '#eef4ef';

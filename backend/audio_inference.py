@@ -25,14 +25,17 @@ from src.config import (
     SAMPLE_RATE,
     UNSUPERVISED_MODEL_PATH,
 )
-from src.data.extract_spectrograms import (
+from src.limpieza.extraer_espectrogramas import (
     compute_mel_spectrogram_db,
     load_and_standardize_audio,
     select_energetic_windows,
 )
-from src.model.cnn2d import BirdCNN2D
-from src.model.dataset import normalize_spectrogram
-from src.unsupervised.features import FEATURE_COLUMNS, extract_recording_feature_vector
+from src.limpieza.extraer_rasgos_acusticos import (
+    FEATURE_COLUMNS,
+    extract_recording_feature_vector,
+)
+from src.modelos.cnn_supervisado import BirdCNN2D
+from src.modelos.dataset_pytorch import normalize_spectrogram
 
 
 def build_waveform_preview(y: np.ndarray, num_points: int = 120) -> list[float]:
@@ -198,7 +201,7 @@ class BirdAudioInferenceEngine:
     ) -> dict[str, Any]:
         if not self.is_ready or self.model is None:
             raise RuntimeError(
-                "El modelo aún no ha sido entrenado. Ejecuta: python -m src.model.train"
+                "El modelo aún no ha sido entrenado. Ejecuta: python -m src.entrenamiento.entrenar_supervisado"
             )
 
         windows = select_energetic_windows(y)

@@ -5,7 +5,7 @@ selección energética de ventanas de 4.0 s, el cálculo STFT + banco Mel (64x17
 la partición estratificada sin fuga de datos y el procesamiento en lote robusto.
 
 Uso:
-    python -m src.data.extract_spectrograms
+    python -m src.limpieza.extraer_espectrogramas
 """
 
 from __future__ import annotations
@@ -288,7 +288,7 @@ def extract_all_spectrograms(
     ensure_directories()
     if not clean_csv_path.exists():
         raise FileNotFoundError(
-            f"No existe {clean_csv_path}. Ejecuta primero: python -m src.data.clean_csv"
+            f"No existe {clean_csv_path}. Ejecuta primero: python -m src.limpieza.limpiar_dataset"
         )
 
     df = pd.read_csv(clean_csv_path, dtype={"id": str})

@@ -5,7 +5,7 @@ rutas relativas portables, valida la existencia y legibilidad física de cada au
 en Audios/ y genera reportes de auditoría y estadísticas descriptivas.
 
 Uso:
-    python -m src.data.clean_csv
+    python -m src.limpieza.limpiar_dataset
 """
 
 from __future__ import annotations
