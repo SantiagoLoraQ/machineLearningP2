@@ -16,13 +16,19 @@ import {
 } from 'recharts';
 import {
   Activity,
+  BarChart3,
   Compass,
   GitBranch,
   Layers,
+  LayoutDashboard,
   Play,
   Sliders,
+  Sparkles,
+  Table2,
+  TrendingUp,
 } from 'lucide-react';
 import { getAudioUrl } from '../api/client';
+import AnalysisWorkbench from './AnalysisWorkbench';
 
 const LIGHT_GROUP_COLORS = [
   '#2d6a4f',
@@ -52,9 +58,11 @@ export default function UnsupervisedExplorer({
   error,
   theme = 'light',
 }) {
-  const [projection, setProjection] = useState('tsne'); // 'tsne' | 'pca'
-  const [colorBy, setColorBy] = useState('cluster_kmeans'); // 'cluster_kmeans' | 'cluster_ward' | 'cluster_hdbscan' | 'tipo_vocalizacion' | 'calidad'
+  const [activeView, setActiveView] = useState('overview');
+  const [projection, setProjection] = useState('tsne');
+  const [colorBy, setColorBy] = useState('cluster_kmeans');
   const [selectedPoint, setSelectedPoint] = useState(null);
+  const [selectedPrototype, setSelectedPrototype] = useState(null);
 
   const overview = data?.overview;
   const points = data?.points || [];
@@ -146,302 +154,270 @@ export default function UnsupervisedExplorer({
   const algos = overview.algorithm_comparison || [];
   const profiles = overview.cluster_profiles || [];
 
-  function handleSelectPrototype(proto) {
+  function handleSelectPrototype(proto, prof) {
     const found = points.find((p) => p.id === proto.id);
     if (found) {
-      setSelectedPoint(found);
+      setSelectedPrototype(found);
     } else {
-      setSelectedPoint({
+      setSelectedPrototype({
         id: proto.id,
         especie: proto.especie,
         tipo_vocalizacion: proto.tipo_vocalizacion,
         calidad: proto.calidad,
         duracion_seg: proto.duracion_seg,
-        cluster_label: `Prototipo XC${proto.id}`,
-        centroid_khz: '-',
-        bandwidth_khz: '-',
-        syllable_rate_hz: '-',
+        cluster_label: prof?.label || `Prototipo XC${proto.id}`,
+        centroid_khz: prof?.acoustic_means?.centroid_khz ?? '-',
+        bandwidth_khz: prof?.acoustic_means?.bandwidth_khz ?? '-',
+        syllable_rate_hz: prof?.acoustic_means?.syllable_rate_hz ?? '-',
       });
     }
   }
 
+  const menuItems = [
+    { id: 'overview', label: 'Resumen No Supervisado', group: 'General', icon: LayoutDashboard },
+    { id: 'scatter', label: 'Mapa Acústico 2D', group: 'Espacio Latente', icon: Sparkles },
+    { id: 'pca', label: 'Varianza Explicada (PCA)', group: 'Espacio Latente', icon: BarChart3 },
+    { id: 'k_sweep', label: 'Selección de K (Codo)', group: 'Clustering', icon: TrendingUp },
+    { id: 'algorithms', label: 'Comparación de Algoritmos', group: 'Clustering', icon: Table2 },
+    { id: 'acoustic_footprint', label: 'Huella Física por Clúster', group: 'Morfotipos', icon: Activity },
+    { id: 'quality_cluster', label: 'Calidad por Clúster', group: 'Morfotipos', icon: Layers },
+    {
+      id: 'profiles',
+      label: 'Perfiles y Prototipos',
+      group: 'Morfotipos',
+      icon: Compass,
+      badge: `K=${overview.optimal_k}`,
+    },
+  ];
+
   return (
-    <div className="section-stack">
-      <div className="audit-banner">
-        <div>
-          <strong style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <GitBranch size={17} color="var(--green-primary)" />
-            Aprendizaje No Supervisado (Segunda Entrega): Descubrimiento de Gremios Acústicos sin Etiquetas
-          </strong>
-          <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-            Entrenado exclusivamente sobre {overview.num_features} descriptores espectrales, cepstrales y rítmicos de {overview.total_recordings} grabaciones. Las etiquetas de especie solo se consultan <em>post-hoc</em> para interpretación biológica.
-          </div>
-        </div>
-        <div className="pill-list">
-          <span className="badge badge-green">{overview.primary_algorithm}</span>
-          <span className="badge badge-neutral">
-            PCA: {overview.n_pca_components} comp. ({overview.pca_cumulative_variance_pct}%)
-          </span>
-        </div>
-      </div>
-
-      <div className="kpi-grid">
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>Matriz sin Etiquetas</span>
-            <Layers size={15} color="var(--green-primary)" />
-          </div>
-          <div className="kpi-value">
-            {overview.total_recordings} × {overview.num_features}
-          </div>
-          <div className="kpi-sub">Grabaciones × rasgos acústicos extraídos</div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>Clústeres Óptimos (K*)</span>
-            <Compass size={15} color="var(--green-primary)" />
-          </div>
-          <div className="kpi-value">{overview.optimal_k} grupos</div>
-          <div className="kpi-sub">Seleccionado en rango interpretable [4–8]</div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>Silhouette / Davies-Bouldin</span>
-            <Activity size={15} color="var(--green-primary)" />
-          </div>
-          <div className="kpi-value">
-            {pm.silhouette} / {pm.davies_bouldin}
-          </div>
-          <div className="kpi-sub">Calinski-Harabasz: {pm.calinski_harabasz}</div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>Alineación Post-Hoc (NMI)</span>
-            <Sliders size={15} color="var(--green-primary)" />
-          </div>
-          <div className="kpi-value">{pm.nmi_species}</div>
-          <div className="kpi-sub">
-            ARI vs especie: {pm.ari_species} · NMI vocaliz.: {pm.nmi_vocalization}
-          </div>
-        </div>
-      </div>
-
-      {/* Mapa 2D interactivo */}
-      <div className="window-card">
-        <div className="window-bar">
-          <div>
-            <h3 className="window-title">
-              Mapa Acústico 2D de Vocalizaciones ({points.length} grabaciones)
-            </h3>
-            <p className="window-subtitle">
-              Haz clic en cualquier punto del mapa para inspeccionar su perfil físico y escuchar el audio
-            </p>
-          </div>
-          <div className="controls-row">
-            <select
-              className="select"
-              value={projection}
-              onChange={(e) => setProjection(e.target.value)}
-            >
-              <option value="tsne">Proyección: t-SNE 2D</option>
-              <option value="pca">Proyección: PCA (PC1 vs PC2)</option>
-            </select>
-
-            <select
-              className="select"
-              value={colorBy}
-              onChange={(e) => setColorBy(e.target.value)}
-            >
-              <option value="cluster_kmeans">Colorear: Clústeres K-Means</option>
-              <option value="cluster_ward">Colorear: Jerárquico Ward</option>
-              <option value="cluster_hdbscan">Colorear: Densidad HDBSCAN</option>
-              <option value="tipo_vocalizacion">Colorear: Vocalización (post-hoc)</option>
-              <option value="calidad">Colorear: Calidad A/B/C (post-hoc)</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="window-body">
-          <div style={{ width: '100%', height: 380 }}>
-            <ResponsiveContainer>
-              <ScatterChart margin={{ top: 10, right: 20, bottom: 16, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-                <XAxis
-                  type="number"
-                  dataKey="x"
-                  name={projection === 'tsne' ? 't-SNE 1' : 'PC 1'}
-                  stroke={axisStroke}
-                  fontSize={12}
-                />
-                <YAxis
-                  type="number"
-                  dataKey="y"
-                  name={projection === 'tsne' ? 't-SNE 2' : 'PC 2'}
-                  stroke={axisStroke}
-                  fontSize={12}
-                />
-                <ZAxis range={[38, 38]} />
-                <Tooltip
-                  cursor={{ strokeDasharray: '3 3' }}
-                  contentStyle={tooltipStyle}
-                  content={({ active, payload }) => {
-                    if (!active || !payload?.length) return null;
-                    const p = payload[0].payload;
-                    return (
-                      <div
-                        style={{
-                          ...tooltipStyle,
-                          padding: '8px 10px',
-                          border: `1px solid ${tooltipStyle.borderColor}`,
-                          fontSize: '0.8rem',
-                        }}
-                      >
-                        <div className="italic-species" style={{ fontWeight: 700 }}>
-                          {p.especie} (XC{p.id})
-                        </div>
-                        <div>{p.cluster_label}</div>
-                        <div>
-                          Centroide: {p.centroid_khz} kHz · Ritmo: {p.syllable_rate_hz} ev/s
-                        </div>
-                        <div>
-                          Vocalización: {p.tipo_vocalizacion} · Calidad {p.calidad}
-                        </div>
-                      </div>
-                    );
-                  }}
-                />
-                <Legend />
-                {groupedSeries.map((grp, idx) => (
-                  <Scatter
-                    key={grp.name}
-                    name={`${grp.name} (${grp.items.length})`}
-                    data={grp.items}
-                    fill={
-                      grp.name.startsWith('Ruido')
-                        ? '#8b8f8c'
-                        : palette[idx % palette.length]
-                    }
-                    onClick={(node) => {
-                      const pt = node?.payload || node;
-                      if (pt?.id) setSelectedPoint(pt);
-                    }}
-                    style={{ cursor: 'pointer' }}
-                  />
-                ))}
-              </ScatterChart>
-            </ResponsiveContainer>
-          </div>
-
-          {selectedPoint && (
-            <div
-              style={{
-                marginTop: 14,
-                padding: 12,
-                borderRadius: 4,
-                border: '1px solid var(--green-soft-border)',
-                backgroundColor: 'var(--bg-subtle)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  justifyContent: 'space-between',
-                  gap: 8,
-                  alignItems: 'center',
-                }}
-              >
-                <div>
-                  <strong className="italic-species">{selectedPoint.especie}</strong>{' '}
-                  <span style={{ color: 'var(--text-secondary)' }}>
-                    (XC{selectedPoint.id} · {selectedPoint.duracion_seg} s)
-                  </span>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--green-primary)' }}>
-                    {selectedPoint.cluster_label}
-                  </div>
-                </div>
-                <div className="pill-list">
-                  <span className="badge badge-green">
-                    {selectedPoint.centroid_khz} kHz
-                  </span>
-                  <span className="badge badge-neutral">
-                    Ancho: {selectedPoint.bandwidth_khz} kHz
-                  </span>
-                  <span className="badge badge-neutral">
-                    Ritmo: {selectedPoint.syllable_rate_hz} ev/s
-                  </span>
-                  <span className="badge badge-neutral">
-                    {selectedPoint.tipo_vocalizacion} · Calidad {selectedPoint.calidad}
-                  </span>
-                </div>
+    <AnalysisWorkbench
+      title="Modelo No Supervisado"
+      subtitle={`${overview.primary_algorithm} · PCA ${overview.n_pca_components}D`}
+      items={menuItems}
+      activeId={activeView}
+      onSelect={setActiveView}
+    >
+      {activeView === 'overview' && (
+        <div className="section-stack">
+          <div className="audit-banner">
+            <div>
+              <strong style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <GitBranch size={17} color="var(--green-primary)" />
+                Aprendizaje No Supervisado: Descubrimiento de Gremios Acústicos sin Etiquetas
+              </strong>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                Entrenado exclusivamente sobre {overview.num_features} descriptores espectrales, cepstrales y rítmicos de {overview.total_recordings} grabaciones. Las etiquetas de especie solo se consultan <em>post-hoc</em> para interpretación biológica.
               </div>
-              <audio
-                key={selectedPoint.id}
-                controls
-                src={getAudioUrl(selectedPoint.id)}
-                style={{ width: '100%' }}
-              />
             </div>
-          )}
-        </div>
-      </div>
+            <div className="pill-list">
+              <span className="badge badge-green">{overview.primary_algorithm}</span>
+              <span className="badge badge-neutral">
+                PCA: {overview.n_pca_components} comp. ({overview.pca_cumulative_variance_pct}%)
+              </span>
+            </div>
+          </div>
 
-      {/* Curvas de Selección de K y PCA */}
-      <div className="grid-2">
+          <div className="kpi-grid">
+            <div className="kpi-card">
+              <div className="kpi-label">
+                <span>Matriz sin Etiquetas</span>
+                <Layers size={15} color="var(--green-primary)" />
+              </div>
+              <div className="kpi-value">
+                {overview.total_recordings} × {overview.num_features}
+              </div>
+              <div className="kpi-sub">Grabaciones × rasgos acústicos extraídos</div>
+            </div>
+
+            <div className="kpi-card">
+              <div className="kpi-label">
+                <span>Clústeres Óptimos (K*)</span>
+                <Compass size={15} color="var(--green-primary)" />
+              </div>
+              <div className="kpi-value">{overview.optimal_k} grupos</div>
+              <div className="kpi-sub">Seleccionado en rango interpretable [4–8]</div>
+            </div>
+
+            <div className="kpi-card">
+              <div className="kpi-label">
+                <span>Silhouette / Davies-Bouldin</span>
+                <Activity size={15} color="var(--green-primary)" />
+              </div>
+              <div className="kpi-value">
+                {pm.silhouette} / {pm.davies_bouldin}
+              </div>
+              <div className="kpi-sub">Calinski-Harabasz: {pm.calinski_harabasz}</div>
+            </div>
+
+            <div className="kpi-card">
+              <div className="kpi-label">
+                <span>Alineación Post-Hoc (NMI)</span>
+                <Sliders size={15} color="var(--green-primary)" />
+              </div>
+              <div className="kpi-value">{pm.nmi_species}</div>
+              <div className="kpi-sub">
+                ARI vs especie: {pm.ari_species} · NMI vocaliz.: {pm.nmi_vocalization}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeView === 'scatter' && (
         <div className="window-card">
           <div className="window-bar">
             <div>
-              <h3 className="window-title">Selección de K: Codo (Inercia) y Silhouette</h3>
+              <h3 className="window-title">
+                Mapa Acústico 2D de Vocalizaciones ({points.length} grabaciones)
+              </h3>
               <p className="window-subtitle">
-                Evaluación de K = 2 hasta K = 39 sobre el espacio PCA ({overview.n_pca_components}D)
+                Haz clic en cualquier punto del mapa para inspeccionar su perfil físico y escuchar el audio
               </p>
             </div>
-          </div>
-          <div className="window-body">
-            <div style={{ width: '100%', height: 260 }}>
-              <ResponsiveContainer>
-                <LineChart data={kSweep} margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-                  <XAxis dataKey="k" stroke={axisStroke} fontSize={12} />
-                  <YAxis yAxisId="left" stroke={greenMain} fontSize={11} />
-                  <YAxis
-                    yAxisId="right"
-                    orientation="right"
-                    stroke={amberColor}
-                    fontSize={11}
-                  />
-                  <Tooltip contentStyle={tooltipStyle} />
-                  <Legend />
-                  <Line
-                    yAxisId="left"
-                    type="monotone"
-                    dataKey="silhouette"
-                    name="Silhouette Score"
-                    stroke={greenMain}
-                    strokeWidth={2.5}
-                    dot={{ r: 3 }}
-                  />
-                  <Line
-                    yAxisId="right"
-                    type="monotone"
-                    dataKey="inertia"
-                    name="Inercia (Codo / WCSS)"
-                    stroke={amberColor}
-                    strokeWidth={2}
-                    dot={{ r: 2 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
+            <div className="controls-row">
+              <select
+                className="select"
+                value={projection}
+                onChange={(e) => setProjection(e.target.value)}
+              >
+                <option value="tsne">Proyección: t-SNE 2D</option>
+                <option value="pca">Proyección: PCA (PC1 vs PC2)</option>
+              </select>
+
+              <select
+                className="select"
+                value={colorBy}
+                onChange={(e) => setColorBy(e.target.value)}
+              >
+                <option value="cluster_kmeans">Colorear: Clústeres K-Means</option>
+                <option value="cluster_ward">Colorear: Jerárquico Ward</option>
+                <option value="cluster_hdbscan">Colorear: Densidad HDBSCAN</option>
+                <option value="tipo_vocalizacion">Colorear: Vocalización (post-hoc)</option>
+                <option value="calidad">Colorear: Calidad A/B/C (post-hoc)</option>
+              </select>
             </div>
           </div>
-        </div>
 
+          <div className="window-body">
+            <div style={{ width: '100%', height: 460 }}>
+              <ResponsiveContainer>
+                <ScatterChart margin={{ top: 10, right: 20, bottom: 16, left: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                  <XAxis
+                    type="number"
+                    dataKey="x"
+                    name={projection === 'tsne' ? 't-SNE 1' : 'PC 1'}
+                    stroke={axisStroke}
+                    fontSize={12}
+                  />
+                  <YAxis
+                    type="number"
+                    dataKey="y"
+                    name={projection === 'tsne' ? 't-SNE 2' : 'PC 2'}
+                    stroke={axisStroke}
+                    fontSize={12}
+                  />
+                  <ZAxis range={[40, 40]} />
+                  <Tooltip
+                    cursor={{ strokeDasharray: '3 3' }}
+                    contentStyle={tooltipStyle}
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const p = payload[0].payload;
+                      return (
+                        <div
+                          style={{
+                            ...tooltipStyle,
+                            padding: '8px 10px',
+                            border: `1px solid ${tooltipStyle.borderColor}`,
+                            fontSize: '0.8rem',
+                          }}
+                        >
+                          <div className="italic-species" style={{ fontWeight: 700 }}>
+                            {p.especie} (XC{p.id})
+                          </div>
+                          <div>{p.cluster_label}</div>
+                          <div>
+                            Centroide: {p.centroid_khz} kHz · Ritmo: {p.syllable_rate_hz} ev/s
+                          </div>
+                          <div>
+                            Vocalización: {p.tipo_vocalizacion} · Calidad {p.calidad}
+                          </div>
+                        </div>
+                      );
+                    }}
+                  />
+                  <Legend />
+                  {groupedSeries.map((grp, idx) => (
+                    <Scatter
+                      key={grp.name}
+                      name={`${grp.name} (${grp.items.length})`}
+                      data={grp.items}
+                      fill={
+                        grp.name.startsWith('Ruido')
+                          ? '#8b8f8c'
+                          : palette[idx % palette.length]
+                      }
+                      onClick={(node) => {
+                        const pt = node?.payload || node;
+                        if (pt?.id) setSelectedPoint(pt);
+                      }}
+                      style={{ cursor: 'pointer' }}
+                    />
+                  ))}
+                </ScatterChart>
+              </ResponsiveContainer>
+            </div>
+
+            {selectedPoint && (
+              <div className="inspector-card">
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    alignItems: 'center',
+                  }}
+                >
+                  <div>
+                    <strong className="italic-species">{selectedPoint.especie}</strong>{' '}
+                    <span style={{ color: 'var(--text-secondary)' }}>
+                      (XC{selectedPoint.id} · {selectedPoint.duracion_seg} s)
+                    </span>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--green-primary)' }}>
+                      {selectedPoint.cluster_label}
+                    </div>
+                  </div>
+                  <div className="pill-list">
+                    <span className="badge badge-green">
+                      {selectedPoint.centroid_khz} kHz
+                    </span>
+                    <span className="badge badge-neutral">
+                      Ancho: {selectedPoint.bandwidth_khz} kHz
+                    </span>
+                    <span className="badge badge-neutral">
+                      Ritmo: {selectedPoint.syllable_rate_hz} ev/s
+                    </span>
+                    <span className="badge badge-neutral">
+                      {selectedPoint.tipo_vocalizacion} · Calidad {selectedPoint.calidad}
+                    </span>
+                  </div>
+                </div>
+                <audio
+                  key={selectedPoint.id}
+                  controls
+                  src={getAudioUrl(selectedPoint.id)}
+                  style={{ width: '100%' }}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeView === 'pca' && (
         <div className="window-card">
           <div className="window-bar">
             <div>
@@ -452,12 +428,12 @@ export default function UnsupervisedExplorer({
             </div>
           </div>
           <div className="window-body">
-            <div style={{ width: '100%', height: 260 }}>
+            <div style={{ width: '100%', height: 420 }}>
               <ResponsiveContainer>
-                <BarChart data={pcaCurve} margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
+                <BarChart data={pcaCurve} margin={{ top: 12, right: 20, left: 0, bottom: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis dataKey="component" stroke={axisStroke} fontSize={11} />
-                  <YAxis domain={[0, 100]} unit="%" stroke={axisStroke} fontSize={11} />
+                  <YAxis domain={[0, 100]} unit="%" stroke={axisStroke} fontSize={12} />
                   <Tooltip contentStyle={tooltipStyle} />
                   <Legend />
                   <Bar
@@ -477,78 +453,129 @@ export default function UnsupervisedExplorer({
             </div>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Tabla Comparativa de Algoritmos */}
-      <div className="window-card">
-        <div className="window-bar">
-          <div>
-            <h3 className="window-title">Comparación de Algoritmos No Supervisados</h3>
-            <p className="window-subtitle">
-              Métricas internas (sin etiquetas) y métricas externas post-hoc frente a especie y vocalización
-            </p>
-          </div>
-        </div>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Algoritmo</th>
-                <th>Familia</th>
-                <th>Clústeres</th>
-                <th>Ruido</th>
-                <th>Silhouette (↑)</th>
-                <th>Davies-Bouldin (↓)</th>
-                <th>Calinski-H. (↑)</th>
-                <th>NMI Especie</th>
-                <th>ARI Especie</th>
-                <th>NMI Vocaliz.</th>
-              </tr>
-            </thead>
-            <tbody>
-              {algos.map((row) => (
-                <tr key={row.id}>
-                  <td>
-                    <strong>{row.name}</strong>{' '}
-                    {row.is_primary && <span className="badge badge-green">Principal</span>}
-                  </td>
-                  <td>{row.family}</td>
-                  <td>{row.clusters_found}</td>
-                  <td>{row.noise_points}</td>
-                  <td>{row.silhouette ?? '—'}</td>
-                  <td>{row.davies_bouldin ?? '—'}</td>
-                  <td>{row.calinski_harabasz ?? '—'}</td>
-                  <td>{row.nmi_species}</td>
-                  <td>{row.ari_species}</td>
-                  <td>{row.nmi_vocalization}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Gráficos Diagnósticos Post-Entrenamiento de Morfotipos */}
-      <div className="grid-2">
+      {activeView === 'k_sweep' && (
         <div className="window-card">
           <div className="window-bar">
             <div>
-              <h3 className="window-title">Huella Física Promedio por Clúster (K = 4)</h3>
+              <h3 className="window-title">Selección de K: Codo (Inercia) y Silhouette</h3>
+              <p className="window-subtitle">
+                Evaluación de K = 2 hasta K = 39 sobre el espacio PCA ({overview.n_pca_components}D)
+              </p>
+            </div>
+            <span className="badge badge-green">Óptimo seleccionado: K = {overview.optimal_k}</span>
+          </div>
+          <div className="window-body">
+            <div style={{ width: '100%', height: 420 }}>
+              <ResponsiveContainer>
+                <LineChart data={kSweep} margin={{ top: 12, right: 20, left: 0, bottom: 10 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                  <XAxis dataKey="k" stroke={axisStroke} fontSize={12} />
+                  <YAxis yAxisId="left" stroke={greenMain} fontSize={12} />
+                  <YAxis
+                    yAxisId="right"
+                    orientation="right"
+                    stroke={amberColor}
+                    fontSize={12}
+                  />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Legend />
+                  <Line
+                    yAxisId="left"
+                    type="monotone"
+                    dataKey="silhouette"
+                    name="Silhouette Score"
+                    stroke={greenMain}
+                    strokeWidth={2.5}
+                    dot={{ r: 3.5 }}
+                  />
+                  <Line
+                    yAxisId="right"
+                    type="monotone"
+                    dataKey="inertia"
+                    name="Inercia (Codo / WCSS)"
+                    stroke={amberColor}
+                    strokeWidth={2}
+                    dot={{ r: 2.5 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeView === 'algorithms' && (
+        <div className="window-card">
+          <div className="window-bar">
+            <div>
+              <h3 className="window-title">Comparación de Algoritmos No Supervisados</h3>
+              <p className="window-subtitle">
+                Métricas internas (sin etiquetas) y métricas externas post-hoc frente a especie y vocalización
+              </p>
+            </div>
+          </div>
+          <div className="table-wrap-tall">
+            <table>
+              <thead>
+                <tr>
+                  <th>Algoritmo</th>
+                  <th>Familia</th>
+                  <th>Clústeres</th>
+                  <th>Ruido</th>
+                  <th>Silhouette (↑)</th>
+                  <th>Davies-Bouldin (↓)</th>
+                  <th>Calinski-H. (↑)</th>
+                  <th>NMI Especie</th>
+                  <th>ARI Especie</th>
+                  <th>NMI Vocaliz.</th>
+                </tr>
+              </thead>
+              <tbody>
+                {algos.map((row) => (
+                  <tr key={row.id}>
+                    <td>
+                      <strong>{row.name}</strong>{' '}
+                      {row.is_primary && <span className="badge badge-green">Principal</span>}
+                    </td>
+                    <td>{row.family}</td>
+                    <td>{row.clusters_found}</td>
+                    <td>{row.noise_points}</td>
+                    <td>{row.silhouette ?? '—'}</td>
+                    <td>{row.davies_bouldin ?? '—'}</td>
+                    <td>{row.calinski_harabasz ?? '—'}</td>
+                    <td>{row.nmi_species}</td>
+                    <td>{row.ari_species}</td>
+                    <td>{row.nmi_vocalization}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {activeView === 'acoustic_footprint' && (
+        <div className="window-card">
+          <div className="window-bar">
+            <div>
+              <h3 className="window-title">Huella Física Promedio por Clúster (K = {overview.optimal_k})</h3>
               <p className="window-subtitle">
                 Contraste frecuencial (kHz) y cadencia silábica (ev/s) entre los morfotipos descubiertos
               </p>
             </div>
           </div>
           <div className="window-body">
-            <div style={{ width: '100%', height: 255 }}>
+            <div style={{ width: '100%', height: 420 }}>
               <ResponsiveContainer>
                 <BarChart
                   data={clusterAcousticChartData}
-                  margin={{ top: 10, right: 16, left: 0, bottom: 8 }}
+                  margin={{ top: 12, right: 20, left: 0, bottom: 10 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis dataKey="name" stroke={axisStroke} fontSize={12} />
-                  <YAxis stroke={axisStroke} fontSize={11} />
+                  <YAxis stroke={axisStroke} fontSize={12} />
                   <Tooltip contentStyle={tooltipStyle} />
                   <Legend />
                   <Bar
@@ -580,7 +607,9 @@ export default function UnsupervisedExplorer({
             </div>
           </div>
         </div>
+      )}
 
+      {activeView === 'quality_cluster' && (
         <div className="window-card">
           <div className="window-bar">
             <div>
@@ -591,15 +620,15 @@ export default function UnsupervisedExplorer({
             </div>
           </div>
           <div className="window-body">
-            <div style={{ width: '100%', height: 255 }}>
+            <div style={{ width: '100%', height: 420 }}>
               <ResponsiveContainer>
                 <BarChart
                   data={clusterQualityChartData}
-                  margin={{ top: 10, right: 16, left: 0, bottom: 8 }}
+                  margin={{ top: 12, right: 20, left: 0, bottom: 10 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-                  <XAxis dataKey="name" stroke={axisStroke} fontSize={11} />
-                  <YAxis stroke={axisStroke} fontSize={11} />
+                  <XAxis dataKey="name" stroke={axisStroke} fontSize={12} />
+                  <YAxis stroke={axisStroke} fontSize={12} />
                   <Tooltip contentStyle={tooltipStyle} />
                   <Legend />
                   <Bar
@@ -628,97 +657,144 @@ export default function UnsupervisedExplorer({
             </div>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Perfiles Bioacústicos Descubiertos */}
-      <div className="window-card">
-        <div className="window-bar">
-          <div>
-            <h3 className="window-title">
-              Perfiles Bioacústicos Descubiertos ({profiles.length} clústeres)
-            </h3>
-            <p className="window-subtitle">
-              Promedios acústicos de cada grupo y grabaciones prototipo más cercanas al centroide
-            </p>
+      {activeView === 'profiles' && (
+        <div className="window-card">
+          <div className="window-bar">
+            <div>
+              <h3 className="window-title">
+                Perfiles Bioacústicos Descubiertos ({profiles.length} clústeres)
+              </h3>
+              <p className="window-subtitle">
+                Promedios acústicos de cada grupo y grabaciones prototipo más cercanas al centroide
+              </p>
+            </div>
           </div>
-        </div>
-        <div className="window-body">
-          <div className="grid-2">
-            {profiles.map((prof) => (
-              <div
-                key={prof.cluster_id}
-                style={{
-                  border: '1px solid var(--border-color)',
-                  borderRadius: 6,
-                  padding: 14,
-                  backgroundColor: 'var(--bg-subtle)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 10,
-                }}
-              >
+          <div className="window-body">
+            <div className="grid-2">
+              {profiles.map((prof) => (
+                <div
+                  key={prof.cluster_id}
+                  style={{
+                    border: '1px solid var(--border-color)',
+                    borderRadius: 6,
+                    padding: 14,
+                    backgroundColor: 'var(--bg-subtle)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 10,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                      alignItems: 'flex-start',
+                    }}
+                  >
+                    <strong style={{ color: 'var(--green-primary)' }}>{prof.label}</strong>
+                    <span className="badge badge-green">
+                      {prof.size} audios ({prof.percentage}%)
+                    </span>
+                  </div>
+
+                  <div className="pill-list">
+                    <span className="badge badge-neutral">
+                      Centroide: {prof.acoustic_means.centroid_khz} kHz
+                    </span>
+                    <span className="badge badge-neutral">
+                      Ancho: {prof.acoustic_means.bandwidth_khz} kHz
+                    </span>
+                    <span className="badge badge-neutral">
+                      Rolloff 85%: {prof.acoustic_means.rolloff85_khz} kHz
+                    </span>
+                    <span className="badge badge-neutral">
+                      Ritmo: {prof.acoustic_means.syllable_rate_hz} ev/s
+                    </span>
+                    <span className="badge badge-neutral">
+                      Duración med.: {prof.acoustic_means.duration_sec} s
+                    </span>
+                  </div>
+
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <strong>Especies frecuentes (post-hoc):</strong>{' '}
+                    {prof.top_species_posthoc
+                      .slice(0, 3)
+                      .map((s) => `${s.especie} (${s.count})`)
+                      .join(', ')}
+                  </div>
+
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <strong>Grabaciones prototipo (escuchar):</strong>
+                    <div className="pill-list" style={{ marginTop: 6 }}>
+                      {prof.prototypes.map((proto) => (
+                        <button
+                          key={proto.id}
+                          type="button"
+                          className={`btn ${
+                            selectedPrototype?.id === proto.id ? 'btn-primary' : 'btn-neutral'
+                          }`}
+                          style={{ padding: '4px 8px', fontSize: '0.77rem' }}
+                          onClick={() => handleSelectPrototype(proto, prof)}
+                        >
+                          <Play size={12} />
+                          <span className="italic-species">{proto.especie}</span> (XC{proto.id})
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {selectedPrototype && (
+              <div className="inspector-card">
                 <div
                   style={{
                     display: 'flex',
+                    flexWrap: 'wrap',
                     justifyContent: 'space-between',
                     gap: 8,
-                    alignItems: 'flex-start',
+                    alignItems: 'center',
                   }}
                 >
-                  <strong style={{ color: 'var(--green-primary)' }}>{prof.label}</strong>
-                  <span className="badge badge-green">
-                    {prof.size} audios ({prof.percentage}%)
-                  </span>
-                </div>
-
-                <div className="pill-list">
-                  <span className="badge badge-neutral">
-                    Centroide: {prof.acoustic_means.centroid_khz} kHz
-                  </span>
-                  <span className="badge badge-neutral">
-                    Ancho: {prof.acoustic_means.bandwidth_khz} kHz
-                  </span>
-                  <span className="badge badge-neutral">
-                    Rolloff 85%: {prof.acoustic_means.rolloff85_khz} kHz
-                  </span>
-                  <span className="badge badge-neutral">
-                    Ritmo: {prof.acoustic_means.syllable_rate_hz} ev/s
-                  </span>
-                  <span className="badge badge-neutral">
-                    Duración med.: {prof.acoustic_means.duration_sec} s
-                  </span>
-                </div>
-
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                  <strong>Especies frecuentes (post-hoc):</strong>{' '}
-                  {prof.top_species_posthoc
-                    .slice(0, 3)
-                    .map((s) => `${s.especie} (${s.count})`)
-                    .join(', ')}
-                </div>
-
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                  <strong>Grabaciones prototipo (escuchar):</strong>
-                  <div className="pill-list" style={{ marginTop: 6 }}>
-                    {prof.prototypes.map((proto) => (
-                      <button
-                        key={proto.id}
-                        type="button"
-                        className="btn btn-neutral"
-                        style={{ padding: '4px 8px', fontSize: '0.77rem' }}
-                        onClick={() => handleSelectPrototype(proto)}
-                      >
-                        <Play size={12} />
-                        <span className="italic-species">{proto.especie}</span> (XC{proto.id})
-                      </button>
-                    ))}
+                  <div>
+                    <strong className="italic-species">{selectedPrototype.especie}</strong>{' '}
+                    <span style={{ color: 'var(--text-secondary)' }}>
+                      (XC{selectedPrototype.id} · {selectedPrototype.duracion_seg} s)
+                    </span>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--green-primary)' }}>
+                      {selectedPrototype.cluster_label}
+                    </div>
+                  </div>
+                  <div className="pill-list">
+                    <span className="badge badge-green">
+                      {selectedPrototype.centroid_khz} kHz
+                    </span>
+                    <span className="badge badge-neutral">
+                      Ancho: {selectedPrototype.bandwidth_khz} kHz
+                    </span>
+                    <span className="badge badge-neutral">
+                      Ritmo: {selectedPrototype.syllable_rate_hz} ev/s
+                    </span>
+                    <span className="badge badge-neutral">
+                      {selectedPrototype.tipo_vocalizacion} · Calidad {selectedPrototype.calidad}
+                    </span>
                   </div>
                 </div>
+                <audio
+                  key={selectedPrototype.id}
+                  controls
+                  src={getAudioUrl(selectedPrototype.id)}
+                  style={{ width: '100%' }}
+                />
               </div>
-            ))}
+            )}
           </div>
         </div>
-      </div>
-    </div>
+      )}
+    </AnalysisWorkbench>
   );
 }

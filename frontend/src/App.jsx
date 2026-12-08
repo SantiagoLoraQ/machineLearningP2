@@ -8,6 +8,7 @@ import {
 import AudioDetector from './components/AudioDetector';
 import DatasetExplorer from './components/DatasetExplorer';
 import Header from './components/Header';
+import ModelComparison from './components/ModelComparison';
 import ModelMetrics from './components/ModelMetrics';
 import UnsupervisedExplorer from './components/UnsupervisedExplorer';
 
@@ -123,6 +124,16 @@ export default function App() {
             data={unsupervisedData}
             loading={unsupervisedLoading}
             error={unsupervisedError}
+            theme={theme}
+          />
+        )}
+
+        {activeTab === 'comparison' && (
+          <ModelComparison
+            metricsData={metricsData}
+            unsupervisedData={unsupervisedData}
+            loading={metricsLoading || unsupervisedLoading}
+            error={metricsError || unsupervisedError}
             theme={theme}
           />
         )}

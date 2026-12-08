@@ -6,14 +6,16 @@ import {
   Database,
   GitBranch,
   Moon,
+  Scale,
   Sun,
 } from 'lucide-react';
 
 const TABS = [
   { id: 'detector', label: 'Identificar Ave', icon: AudioLines },
   { id: 'dataset', label: 'Dataset', icon: Database },
-  { id: 'metrics', label: 'Modelo Supervisado (CNN)', icon: BarChart3 },
-  { id: 'unsupervised', label: 'Modelo No Supervisado', icon: GitBranch },
+  { id: 'metrics', label: 'Supervisado (CNN)', icon: BarChart3 },
+  { id: 'unsupervised', label: 'No Supervisado', icon: GitBranch },
+  { id: 'comparison', label: 'Comparativa', icon: Scale },
 ];
 
 export default function Header({
