@@ -53,26 +53,34 @@ def train_unsupervised_pipeline(
     model_path: Path = UNSUPERVISED_MODEL_PATH,
     overview_path: Path = UNSUPERVISED_OVERVIEW_PATH,
     points_path: Path = UNSUPERVISED_POINTS_PATH,
+    force_extract: bool = False,
 ) -> dict[str, Any]:
     """Ejecuta el pipeline completo de reducción dimensional y clustering."""
     ensure_directories()
-    if not features_path.exists():
+    if force_extract or not features_path.exists():
         df = extract_all_unsupervised_features(output_path=features_path)
     else:
         df = pd.read_csv(features_path, dtype={"id": str})
 
-    # Matriz pura de rasgos sin etiquetas (968 x 74)
+    if len(df) < 4:
+        raise ValueError(
+            f"Se requieren al menos 4 grabaciones para clustering (encontradas: {len(df)})."
+        )
+
+    # Matriz pura de rasgos sin etiquetas (N x 74)
     x_raw = df[FEATURE_COLUMNS].to_numpy(dtype=np.float64)
     scaler = StandardScaler()
     x_scaled = scaler.fit_transform(x_raw)
 
     # %% [SECCIÓN 2] Reducción dimensional con PCA y proyección 2D con t-SNE
-    # Retiene >= 85% de varianza (entre 8 y 20 componentes) y genera mapa 2D para inspección.
+    # Retiene >= 85% de varianza (adaptado al tamaño del corpus) y genera mapa 2D.
     pca_full = build_pca_reducer(n_components=None)
     pca_full.fit(x_scaled)
     cum_var = np.cumsum(pca_full.explained_variance_ratio_)
     idx_85 = int(np.argmax(cum_var >= 0.85)) + 1
-    n_pca = int(np.clip(idx_85, 8, 20))
+    max_pca = min(20, max(2, x_scaled.shape[0] - 1), x_scaled.shape[1])
+    min_pca = min(8, max_pca)
+    n_pca = int(np.clip(idx_85, min_pca, max_pca))
 
     pca = build_pca_reducer(n_components=n_pca)
     x_pca = pca.fit_transform(x_scaled)
@@ -87,13 +95,18 @@ def train_unsupervised_pipeline(
         for i in range(min(15, len(cum_var)))
     ]
 
-    tsne = build_tsne_projector(perplexity=30)
+    perplexity = min(30.0, max(2.0, (len(df) - 1) / 3.0))
+    tsne = build_tsne_projector(perplexity=perplexity)
     x_tsne = tsne.fit_transform(x_pca)
 
     # %% [SECCIÓN 3] Barrido de K: Método del Codo (Inercia) y Silhouette Score
-    # Evalúa particiones de K=2 a K=39 y elige el K* óptimo en gremios acústicos [4..8].
+    # Evalúa particiones válidas de K=2 a K=39 y elige el K* óptimo en gremios acústicos [4..8].
+    valid_k_candidates = [k for k in K_CANDIDATES if 2 <= k < len(df)]
+    if not valid_k_candidates:
+        valid_k_candidates = [2]
+
     k_sweep: list[dict[str, Any]] = []
-    for k in K_CANDIDATES:
+    for k in valid_k_candidates:
         km = build_kmeans_model(n_clusters=k, n_init=20)
         lbls = km.fit_predict(x_pca)
         metrics = compute_internal_metrics(x_pca, lbls)
@@ -110,10 +123,16 @@ def train_unsupervised_pipeline(
     interpretable_candidates = [
         item for item in k_sweep if 4 <= item["k"] <= 8 and item["silhouette"] is not None
     ]
-    best_k_entry = max(interpretable_candidates, key=lambda item: float(item["silhouette"]))
+    if not interpretable_candidates:
+        interpretable_candidates = [item for item in k_sweep if item["silhouette"] is not None]
+    best_k_entry = (
+        max(interpretable_candidates, key=lambda item: float(item["silhouette"]))
+        if interpretable_candidates
+        else k_sweep[0]
+    )
     optimal_k = int(best_k_entry["k"])
 
-    # %% [SECCIÓN 4] Comparación de algoritmos: K-Means, Ward (Jerárquico), HDBSCAN y K=39
+    # %% [SECCIÓN 4] Comparación de algoritmos: K-Means, Ward (Jerárquico), HDBSCAN y comparativa taxonómica
     # Ajusta cada algoritmo en el espacio PCA y compara métricas internas y post-hoc.
     kmeans_opt = build_kmeans_model(n_clusters=optimal_k, n_init=20)
     labels_kmeans_opt = kmeans_opt.fit_predict(x_pca)
@@ -121,11 +140,14 @@ def train_unsupervised_pipeline(
     ward_opt = build_ward_model(n_clusters=optimal_k)
     labels_ward_opt = ward_opt.fit_predict(x_pca)
 
-    hdbscan_model = build_hdbscan_model(min_cluster_size=12, min_samples=5)
+    if len(df) < 60:
+        hdb_mcs = min(12, max(2, len(df) // 6))
+        hdb_ms = min(5, hdb_mcs)
+    else:
+        hdb_mcs = 12
+        hdb_ms = 5
+    hdbscan_model = build_hdbscan_model(min_cluster_size=hdb_mcs, min_samples=hdb_ms)
     labels_hdbscan = hdbscan_model.fit_predict(x_pca)
-
-    kmeans_39 = build_kmeans_model(n_clusters=39, n_init=20)
-    labels_kmeans_39 = kmeans_39.fit_predict(x_pca)
 
     hdb_clusters = len([c for c in set(labels_hdbscan.tolist()) if c != -1])
     hdb_noise = int(np.sum(labels_hdbscan == -1))
@@ -161,17 +183,24 @@ def train_unsupervised_pipeline(
             **compute_posthoc_external_metrics(labels_hdbscan, df),
             "is_primary": False,
         },
-        {
-            "id": "kmeans_39",
-            "name": "K-Means (K = 39 especies)",
-            "family": "Comparativa Taxonómica",
-            "clusters_found": 39,
-            "noise_points": 0,
-            **compute_internal_metrics(x_pca, labels_kmeans_39),
-            **compute_posthoc_external_metrics(labels_kmeans_39, df),
-            "is_primary": False,
-        },
     ]
+
+    tax_k = min(int(df["especie"].nunique()), len(df) - 1)
+    if tax_k >= 2:
+        kmeans_tax = build_kmeans_model(n_clusters=tax_k, n_init=20)
+        labels_kmeans_tax = kmeans_tax.fit_predict(x_pca)
+        algorithm_comparison.append(
+            {
+                "id": "kmeans_39",
+                "name": f"K-Means (K = {tax_k} especies)",
+                "family": "Comparativa Taxonómica",
+                "clusters_found": tax_k,
+                "noise_points": 0,
+                **compute_internal_metrics(x_pca, labels_kmeans_tax),
+                **compute_posthoc_external_metrics(labels_kmeans_tax, df),
+                "is_primary": False,
+            }
+        )
 
     # %% [SECCIÓN 5] Caracterización bioacústica y prototipos por clúster (K-Means óptimo)
     # Calcula promedios físicos, especies predominantes post-hoc y 3 grabaciones centrales.

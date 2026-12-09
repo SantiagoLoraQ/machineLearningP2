@@ -20,8 +20,8 @@ Guía rápida de ubicación de cada módulo del sistema para revisión y defensa
 | **9. Gráficas estadísticas del informe (PNG)** | `src/graficas/estilos.py`<br>`src/graficas/graficas_dataset.py`<br>`src/graficas/graficas_supervisado.py`<br>`src/graficas/graficas_no_supervisado.py`<br>`src/graficas/graficas_comparativa.py`<br>`src/graficas/generar_todas.py` | Genera las 12 figuras `stat01`–`stat12` a 300 DPI en `documentacion/figuras_overleaf/`, separadas por tema (Dataset, Supervisado, No Supervisado y Comparativa). |
 | **10. Gráficas y vistas interactivas (Web)** | `frontend/src/graficas/DatasetExplorer.jsx`<br>`frontend/src/graficas/ModelMetrics.jsx`<br>`frontend/src/graficas/UnsupervisedExplorer.jsx`<br>`frontend/src/graficas/ModelComparison.jsx` | Interfaz web de análisis (una gráfica/tabla a la vez con menú lateral): Dataset, Supervisado (CNN), No Supervisado y Comparativa entre modelos. |
 | **11. Detector de audio en vivo (Web)** | `frontend/src/detector/AudioDetector.jsx`<br>`frontend/src/utils/audioRecorder.js` | Subida de `.wav`/`.mp3`, grabación por micrófono o prueba con muestras del dataset y visualización de espectrograma + Top-5. |
-| **12. Layout y cliente API (Web)** | `frontend/src/layout/Header.jsx`<br>`frontend/src/layout/AnalysisWorkbench.jsx`<br>`frontend/src/api/client.js` | Cabecera con selector de tema claro/oscuro, barra lateral reutilizable de vistas únicas y llamadas HTTP al backend. |
-| **13. Backend API e Inferencia** | `backend/main.py`<br>`backend/audio_inference.py` | Endpoints FastAPI (`/api/health`, `/api/dataset/*`, `/api/predict*`, `/api/metrics/overview`, `/api/unsupervised/*`) e inferencia dual en tiempo real. |
+| **12. Layout y entrenamiento en vivo (Web)** | `frontend/src/layout/Header.jsx`<br>`frontend/src/layout/AnalysisWorkbench.jsx`<br>`frontend/src/layout/TrainingModal.jsx`<br>`frontend/src/api/client.js` | Cabecera, botón **Entrenar en vivo** (con progreso y recarga automática), menú lateral de vistas únicas y cliente HTTP. |
+| **13. Backend API, Inferencia y Runner** | `backend/main.py`<br>`backend/audio_inference.py`<br>`backend/pipeline_runner.py` | Endpoints FastAPI (`/api/health`, `/api/dataset/*`, `/api/predict*`, `/api/metrics/overview`, `/api/unsupervised/*`, `/api/pipeline/*`) e inferencia/entrenamiento en vivo. |
 | **14. Notebooks estilo Google Colab** | `notebooks/01_Limpieza_y_Espectrogramas_Paso_a_Paso.ipynb`<br>`notebooks/02_Modelo_No_Supervisado_Clustering.ipynb` | Versión interactiva paso a paso de limpieza, espectrogramas y clustering no supervisado. |
 | **15. Modelos entrenados y métricas JSON** | `artifacts/models/`<br>`artifacts/metrics/` | Checkpoints (`best_bird_cnn.pt`, `unsupervised_clustering.joblib`) y todos los JSON consumidos por la web y las gráficas. |
 | **16. Documentación e informes** | `documentacion/primera_entrega/`<br>`documentacion/segunda_entrega/`<br>`documentacion/figuras_overleaf/` | Documentación Markdown, LaTeX (`Informe_Consolidado_Final_UMSS.tex`) y PDFs finales. |
@@ -37,7 +37,8 @@ Sonidos de Aves/
 ├── LEEME_GUIA_EJECUCION.txt                   # Guía rápida de ejecución en Windows
 ├── backend/
 │   ├── main.py                                # API FastAPI
-│   └── audio_inference.py                     # Motor de inferencia CNN 2D + K-Means
+│   ├── audio_inference.py                     # Motor de inferencia CNN 2D + K-Means
+│   └── pipeline_runner.py                     # Ejecución en vivo del pipeline desde la web
 ├── src/
 │   ├── config.py                              # Rutas e hiperparámetros globales
 │   ├── limpieza/                              # Limpieza CSV, Mel 64x173 y 74 rasgos
@@ -48,7 +49,7 @@ Sonidos de Aves/
 │   ├── App.jsx                                # Contenedor principal de pestañas
 │   ├── api/client.js                          # Cliente REST FastAPI
 │   ├── utils/audioRecorder.js                 # Grabadora de micrófono en navegador
-│   ├── layout/                                # Header y AnalysisWorkbench
+│   ├── layout/                                # Header, AnalysisWorkbench y TrainingModal
 │   ├── detector/                              # AudioDetector (inferencia en vivo)
 │   └── graficas/                              # Dataset, Supervisado, No Supervisado y Comparativa
 ├── notebooks/                                 # Notebooks Jupyter paso a paso

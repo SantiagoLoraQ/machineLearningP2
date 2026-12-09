@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import pandas as pd
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
 
 from backend.audio_inference import BirdAudioInferenceEngine
+from backend.pipeline_runner import PipelineJobManager
 from src.config import (
     AUDIOS_DIR,
     CLASSIFICATION_REPORT_PATH,
@@ -51,6 +53,14 @@ app.add_middleware(
 )
 
 engine = BirdAudioInferenceEngine()
+pipeline_manager = PipelineJobManager()
+
+
+class PipelineRunRequest(BaseModel):
+    """Parámetros de ejecución en vivo del pipeline desde la interfaz web."""
+
+    mode: Literal["full", "clean_and_extract", "supervised", "unsupervised"] = "full"
+    epochs: int = Field(default=12, ge=1, le=50)
 
 
 def _read_json(path: Path) -> Any:
@@ -96,6 +106,32 @@ def health_check() -> dict[str, Any]:
         "best_val_acc": engine.best_val_acc,
         "dataset_ready": CLEAN_CSV_PATH.exists(),
     }
+
+
+@app.get("/api/pipeline/status")
+def get_pipeline_status() -> dict[str, Any]:
+    """Devuelve el progreso en vivo del entrenamiento y el conteo actual de Audios/."""
+    return pipeline_manager.get_status()
+
+
+@app.post("/api/pipeline/run")
+def run_pipeline(payload: PipelineRunRequest) -> dict[str, Any]:
+    """Inicia en segundo plano limpieza, extracción y entrenamiento en vivo."""
+    try:
+        return pipeline_manager.start(
+            mode=payload.mode,
+            epochs=payload.epochs,
+            reload_callback=engine.load,
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.post("/api/models/reload")
+def reload_models() -> dict[str, Any]:
+    """Recarga en caliente los modelos entrenados desde disco y devuelve su estado."""
+    engine.load()
+    return health_check()
 
 
 @app.get("/api/dataset/summary")

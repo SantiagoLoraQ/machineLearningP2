@@ -86,7 +86,7 @@ function formatSeconds(sec) {
   return `${mm}:${ss}`;
 }
 
-export default function AudioDetector({ theme = 'light' }) {
+export default function AudioDetector({ theme = 'light', refreshKey = 0 }) {
   const fileInputRef = useRef(null);
   const recorderRef = useRef(null);
 
@@ -133,7 +133,7 @@ export default function AudioDetector({ theme = 'light' }) {
     return () => {
       active = false;
     };
-  }, [splitFilter, speciesFilter, qualityFilter, searchText]);
+  }, [splitFilter, speciesFilter, qualityFilter, searchText, refreshKey]);
 
   useEffect(() => {
     return () => {
@@ -309,7 +309,9 @@ export default function AudioDetector({ theme = 'light' }) {
               Formatos aceptados: .wav, .mp3, .flac, .ogg o captura en vivo (máx. 15 s)
             </p>
           </div>
-          <span className="badge badge-green">CNN 2D · 39 especies</span>
+          <span className="badge badge-green">
+            CNN 2D · {speciesList.length || 39} especies
+          </span>
         </div>
 
         <div className="window-body">
@@ -438,7 +440,9 @@ export default function AudioDetector({ theme = 'light' }) {
                 value={speciesFilter}
                 onChange={(e) => setSpeciesFilter(e.target.value)}
               >
-                <option value="">Todas las especies (39)</option>
+                <option value="">
+                  Todas las especies ({speciesList.length || 39})
+                </option>
                 {speciesList.map((sp) => (
                   <option key={sp} value={sp}>
                     {sp}

@@ -253,25 +253,70 @@ def create_stratified_splits(
     """Divide grabaciones de forma estratificada en train/val/test sin fuga de datos."""
     assert abs((train_ratio + val_ratio + test_ratio) - 1.0) < 1e-6
 
-    _, temp_idx = train_test_split(
-        df.index.to_numpy(),
-        test_size=(val_ratio + test_ratio),
-        stratify=df["especie"],
-        random_state=random_state,
-    )
-    temp_df = df.loc[temp_idx]
-    relative_test = test_ratio / (val_ratio + test_ratio)
-    val_idx, test_idx = train_test_split(
-        temp_df.index.to_numpy(),
-        test_size=relative_test,
-        stratify=temp_df["especie"],
-        random_state=random_state,
-    )
+    species_counts = df["especie"].value_counts()
+    num_classes = len(species_counts)
+    min_per_class = int(species_counts.min()) if num_classes > 0 else 0
+    temp_total = int(round(len(df) * (val_ratio + test_ratio)))
 
+    # Flujo estándar cuando cada clase tiene suficientes muestras para sklearn train_test_split
+    if num_classes >= 2 and min_per_class >= 7 and temp_total >= num_classes * 2:
+        _, temp_idx = train_test_split(
+            df.index.to_numpy(),
+            test_size=(val_ratio + test_ratio),
+            stratify=df["especie"],
+            random_state=random_state,
+        )
+        temp_df = df.loc[temp_idx]
+        relative_test = test_ratio / (val_ratio + test_ratio)
+        val_idx, test_idx = train_test_split(
+            temp_df.index.to_numpy(),
+            test_size=relative_test,
+            stratify=temp_df["especie"],
+            random_state=random_state,
+        )
+
+        out = df.copy()
+        out["split"] = "train"
+        out.loc[val_idx, "split"] = "val"
+        out.loc[test_idx, "split"] = "test"
+        return out
+
+    # Respaldo determinístico para datasets reducidos (ej. ~3 audios por especie en defensa)
+    rng = np.random.default_rng(random_state)
     out = df.copy()
     out["split"] = "train"
-    out.loc[val_idx, "split"] = "val"
-    out.loc[test_idx, "split"] = "test"
+
+    pair_toggle = 0
+    for _, grp in out.groupby("especie", sort=True):
+        idxs = grp.index.to_numpy().copy()
+        rng.shuffle(idxs)
+        n = len(idxs)
+        if n >= 3:
+            n_val = max(1, int(round(n * val_ratio)))
+            n_test = max(1, int(round(n * test_ratio)))
+            while n - (n_val + n_test) < 1:
+                if n_val >= n_test and n_val > 1:
+                    n_val -= 1
+                elif n_test > 1:
+                    n_test -= 1
+                else:
+                    break
+            val_sel = idxs[:n_val]
+            test_sel = idxs[n_val : n_val + n_test]
+            out.loc[val_sel, "split"] = "val"
+            out.loc[test_sel, "split"] = "test"
+        elif n == 2:
+            target_split = "val" if (pair_toggle % 2 == 0) else "test"
+            out.loc[idxs[1], "split"] = target_split
+            pair_toggle += 1
+        # Si n == 1, permanece en train
+
+    split_counts = out["split"].value_counts()
+    if int(split_counts.get("val", 0)) == 0 or int(split_counts.get("test", 0)) == 0:
+        raise ValueError(
+            "No hay suficientes audios para poblar train/val/test. "
+            "Deja al menos 3 grabaciones por especie antes de entrenar."
+        )
     return out
 
 

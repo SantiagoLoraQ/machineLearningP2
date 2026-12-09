@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   getDatasetSummary,
   getHealth,
@@ -7,10 +7,11 @@ import {
 } from './api/client';
 import AudioDetector from './detector/AudioDetector';
 import DatasetExplorer from './graficas/DatasetExplorer';
-import Header from './layout/Header';
 import ModelComparison from './graficas/ModelComparison';
 import ModelMetrics from './graficas/ModelMetrics';
 import UnsupervisedExplorer from './graficas/UnsupervisedExplorer';
+import Header from './layout/Header';
+import TrainingModal from './layout/TrainingModal';
 
 function getInitialTheme() {
   try {
@@ -41,6 +42,10 @@ export default function App() {
   const [unsupervisedLoading, setUnsupervisedLoading] = useState(true);
   const [unsupervisedError, setUnsupervisedError] = useState('');
 
+  const [trainingModalOpen, setTrainingModalOpen] = useState(false);
+  const [isPipelineRunning, setIsPipelineRunning] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     try {
@@ -50,15 +55,19 @@ export default function App() {
     }
   }, [theme]);
 
-  useEffect(() => {
-    getHealth()
+  const refreshAllData = useCallback(async () => {
+    setSummaryLoading(true);
+    setMetricsLoading(true);
+    setUnsupervisedLoading(true);
+
+    const pHealth = getHealth()
       .then((data) => {
         setHealth(data);
         setHealthError('');
       })
       .catch((err) => setHealthError(err.message));
 
-    getDatasetSummary()
+    const pSummary = getDatasetSummary()
       .then((data) => {
         setSummary(data);
         setSummaryError('');
@@ -66,7 +75,7 @@ export default function App() {
       .catch((err) => setSummaryError(err.message))
       .finally(() => setSummaryLoading(false));
 
-    getMetricsOverview()
+    const pMetrics = getMetricsOverview()
       .then((data) => {
         setMetricsData(data);
         setMetricsError('');
@@ -74,14 +83,21 @@ export default function App() {
       .catch((err) => setMetricsError(err.message))
       .finally(() => setMetricsLoading(false));
 
-    getUnsupervisedOverview()
+    const pUnsup = getUnsupervisedOverview()
       .then((data) => {
         setUnsupervisedData(data);
         setUnsupervisedError('');
       })
       .catch((err) => setUnsupervisedError(err.message))
       .finally(() => setUnsupervisedLoading(false));
+
+    await Promise.allSettled([pHealth, pSummary, pMetrics, pUnsup]);
+    setRefreshKey((k) => k + 1);
   }, []);
+
+  useEffect(() => {
+    refreshAllData();
+  }, [refreshAllData]);
 
   function toggleTheme() {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
@@ -96,10 +112,14 @@ export default function App() {
         healthError={healthError}
         theme={theme}
         onToggleTheme={toggleTheme}
+        onOpenTraining={() => setTrainingModalOpen(true)}
+        isPipelineRunning={isPipelineRunning}
       />
 
       <main className="main-content">
-        {activeTab === 'detector' && <AudioDetector theme={theme} />}
+        {activeTab === 'detector' && (
+          <AudioDetector theme={theme} refreshKey={refreshKey} />
+        )}
 
         {activeTab === 'dataset' && (
           <DatasetExplorer
@@ -138,6 +158,13 @@ export default function App() {
           />
         )}
       </main>
+
+      <TrainingModal
+        open={trainingModalOpen}
+        onClose={() => setTrainingModalOpen(false)}
+        onDataUpdated={refreshAllData}
+        onRunningChange={setIsPipelineRunning}
+      />
 
       <footer className="app-footer">
         Práctica del Segundo Parcial · Reconocimiento de Vocalizaciones de Aves de Bolivia · Modelo Supervisado (CNN 2D) + Modelo No Supervisado (PCA / Clustering)

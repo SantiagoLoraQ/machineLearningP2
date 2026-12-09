@@ -14,6 +14,7 @@ import json
 import random
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -123,6 +124,7 @@ def train_model(
     weight_decay: float = DEFAULT_WEIGHT_DECAY,
     dropout: float = DEFAULT_DROPOUT,
     patience: int = EARLY_STOPPING_PATIENCE,
+    progress_callback: Callable[[int, int, dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Ejecuta el entrenamiento completo de BirdCNN2D y guarda artefactos."""
     ensure_directories()
@@ -154,15 +156,30 @@ def train_model(
     train_df = index_df[index_df["split"] == "train"].reset_index(drop=True)
     val_df = index_df[index_df["split"] == "val"].reset_index(drop=True)
 
+    if len(classes) < 2:
+        raise ValueError(
+            f"Se requieren al menos 2 especies distintas para clasificar (encontradas: {len(classes)})."
+        )
+    if train_df.empty or val_df.empty:
+        raise ValueError(
+            "Las particiones train/val están vacías. Deja al menos 3 grabaciones por especie."
+        )
+
     train_ds = BirdSpectrogramDataset(train_df, species_to_idx, augment=True)
     val_ds = BirdSpectrogramDataset(val_df, species_to_idx, augment=False)
 
+    effective_batch_size = min(batch_size, max(2, len(train_ds)))
+    drop_last = len(train_ds) > effective_batch_size and (len(train_ds) % effective_batch_size == 1)
     sampler = build_weighted_sampler(train_df, species_to_idx)
     train_loader = DataLoader(
-        train_ds, batch_size=batch_size, sampler=sampler, num_workers=0
+        train_ds,
+        batch_size=effective_batch_size,
+        sampler=sampler,
+        drop_last=drop_last,
+        num_workers=0,
     )
     val_loader = DataLoader(
-        val_ds, batch_size=batch_size, shuffle=False, num_workers=0
+        val_ds, batch_size=effective_batch_size, shuffle=False, num_workers=0
     )
 
     model = BirdCNN2D(num_classes=len(classes), dropout=dropout).to(device)
@@ -313,6 +330,9 @@ def train_model(
         }
         with TRAINING_HISTORY_PATH.open("w", encoding="utf-8") as f:
             json.dump(partial_payload, f, ensure_ascii=False, indent=2)
+
+        if progress_callback is not None:
+            progress_callback(epoch, epochs, epoch_record)
 
         if epochs_no_improve >= patience:
             print(

@@ -74,3 +74,21 @@ export function getUnsupervisedStatus() {
 export function getUnsupervisedOverview() {
   return requestJson('/api/unsupervised/overview');
 }
+
+export function getPipelineStatus() {
+  return requestJson('/api/pipeline/status');
+}
+
+export function runPipeline({ mode = 'full', epochs = 12 } = {}) {
+  return requestJson('/api/pipeline/run', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode, epochs }),
+  });
+}
+
+export function reloadModels() {
+  return requestJson('/api/models/reload', {
+    method: 'POST',
+  });
+}

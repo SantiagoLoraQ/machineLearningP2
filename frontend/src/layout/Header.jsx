@@ -6,6 +6,8 @@ import {
   Database,
   GitBranch,
   Moon,
+  Play,
+  RefreshCw,
   Scale,
   Sun,
 } from 'lucide-react';
@@ -25,6 +27,8 @@ export default function Header({
   healthError,
   theme,
   onToggleTheme,
+  onOpenTraining,
+  isPipelineRunning = false,
 }) {
   let statusDot = 'offline';
   let statusLabel = 'Backend desconectado';
@@ -53,7 +57,7 @@ export default function Header({
             <div>
               <h1 className="brand-title">Identificador de Aves de Bolivia</h1>
               <p className="brand-subtitle">
-                Clasificación acústica de cantos y llamados (39 especies)
+                Clasificación acústica de cantos y llamados ({health?.num_classes || 39} especies)
               </p>
             </div>
           </div>
@@ -63,6 +67,20 @@ export default function Header({
               <span className={`status-dot ${statusDot}`} />
               <span>{statusLabel}</span>
             </div>
+
+            <button
+              type="button"
+              className={`btn ${isPipelineRunning ? 'btn-primary' : ''}`}
+              onClick={onOpenTraining}
+              title="Ejecutar limpieza y entrenamiento en vivo o recargar datos"
+            >
+              {isPipelineRunning ? (
+                <RefreshCw size={14} className="spin-icon" />
+              ) : (
+                <Play size={14} />
+              )}
+              <span>{isPipelineRunning ? 'Entrenando...' : 'Entrenar en vivo'}</span>
+            </button>
 
             <button
               type="button"
