@@ -167,9 +167,6 @@ export default function TrainingModal({
                   ? 'escaneando...'
                   : `${diskAudios.audio_files} archivos en ${diskAudios.species_folders} especies`}
               </strong>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-                Si dejaste ~3 audios por ave para la defensa, haz clic en &ldquo;Reescanear carpeta&rdquo; y luego inicia el flujo completo.
-              </div>
             </div>
             <button
               type="button"

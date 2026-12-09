@@ -162,7 +162,7 @@ def train_model(
         )
     if train_df.empty or val_df.empty:
         raise ValueError(
-            "Las particiones train/val están vacías. Deja al menos 3 grabaciones por especie."
+            "Las particiones train/val están vacías; se requieren más muestras por clase."
         )
 
     train_ds = BirdSpectrogramDataset(train_df, species_to_idx, augment=True)

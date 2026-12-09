@@ -281,7 +281,7 @@ def create_stratified_splits(
         out.loc[test_idx, "split"] = "test"
         return out
 
-    # Respaldo determinístico para datasets reducidos (ej. ~3 audios por especie en defensa)
+    # Respaldo determinístico para datasets con pocas muestras por especie
     rng = np.random.default_rng(random_state)
     out = df.copy()
     out["split"] = "train"
@@ -314,8 +314,7 @@ def create_stratified_splits(
     split_counts = out["split"].value_counts()
     if int(split_counts.get("val", 0)) == 0 or int(split_counts.get("test", 0)) == 0:
         raise ValueError(
-            "No hay suficientes audios para poblar train/val/test. "
-            "Deja al menos 3 grabaciones por especie antes de entrenar."
+            "No hay suficientes muestras por especie para construir las particiones train/val/test."
         )
     return out
 
